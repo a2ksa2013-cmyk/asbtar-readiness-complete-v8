@@ -3382,53 +3382,67 @@ function buildEvalCardsSection() {
 
     function render() {
       const vp = document.getElementById("contentViewport");
+      if (!vp) return;
       vp.innerHTML = "";
+
+      function safeAppend(builderFn, label) {
+        try {
+          const el = builderFn();
+          if (el) vp.appendChild(el);
+        } catch (err) {
+          console.error("Card render error [" + label + "]:", err);
+          const fallback = document.createElement("section");
+          fallback.className = "section-card";
+          fallback.innerHTML = '<div style="padding:14px;color:#0f2c59;font-size:14px;">تعذّر عرض بطاقة (' + label + ') مؤقتاً، بينما بقية أقسام الملف متاحة.</div>';
+          vp.appendChild(fallback);
+        }
+      }
 
       const v = state.view;
       if (v === "intro_steps") {
-        vp.appendChild(buildIntroStepsCard());
+        safeAppend(buildIntroStepsCard, "الخطوات الخمس");
       } else if (v === "contacts") {
-        vp.appendChild(buildContactsCard());
+        safeAppend(buildContactsCard, "جهات التواصل");
       } else if (v === "requirements") {
-        vp.appendChild(buildRequirementsCard());
+        safeAppend(buildRequirementsCard, "المتطلبات");
       } else if (v === "records") {
-        vp.appendChild(buildRecordsCard());
+        safeAppend(buildRecordsCard, "السجلات");
       } else if (v === "evidence") {
-        vp.appendChild(buildEvidenceMatrixCard());
+        safeAppend(buildEvidenceMatrixCard, "مصفوفة الشواهد");
       } else if (v === "eval_cards") {
-        vp.appendChild(buildEvalCardsSection());
+        safeAppend(buildEvalCardsSection, "التقويم والقدرات");
       } else if (v === "domains_one_page" || DOMAIN_CONFIGS[v]) {
         if (DOMAIN_CONFIGS[v]) state.activeDomainTab = v;
-        vp.appendChild(buildDomainsOnePageCard());
+        safeAppend(buildDomainsOnePageCard, "المجالات");
       } else if (v === "supporting_records") {
-        vp.appendChild(buildSupportingRecordsCard());
+        safeAppend(buildSupportingRecordsCard, "السجلات الداعمة");
       } else if (v === "asbtar_extras") {
-        vp.appendChild(buildAsbtarExtrasCard());
+        safeAppend(buildAsbtarExtrasCard, "إضافات أسبطر");
       } else if (v === "custom_slots") {
-        vp.appendChild(buildCustomTenSlotsCard());
+        safeAppend(buildCustomTenSlotsCard, "الخانات العشر");
       } else if (v === "conclusion") {
         if (!vp.querySelector("#customTenSlotsSection")) {
-          vp.appendChild(buildCustomTenSlotsCard());
+          safeAppend(buildCustomTenSlotsCard, "الخانات العشر");
         }
-        vp.appendChild(buildConclusionCard());
+        safeAppend(buildConclusionCard, "الختام");
       } else if (v === "all") {
-        vp.appendChild(buildIntroStepsCard());
-        vp.appendChild(buildContactsCard());
-        vp.appendChild(buildRequirementsCard());
-        vp.appendChild(buildRecordsCard());
-        vp.appendChild(buildEvidenceMatrixCard());
-        vp.appendChild(buildEvalCardsSection());
-        vp.appendChild(buildDomainsOnePageCard());
-        vp.appendChild(buildSupportingRecordsCard());
-        vp.appendChild(buildAsbtarExtrasCard());
+        safeAppend(buildIntroStepsCard, "الخطوات الخمس");
+        safeAppend(buildContactsCard, "جهات التواصل");
+        safeAppend(buildRequirementsCard, "المتطلبات");
+        safeAppend(buildRecordsCard, "السجلات");
+        safeAppend(buildEvidenceMatrixCard, "مصفوفة الشواهد");
+        safeAppend(buildEvalCardsSection, "التقويم والقدرات");
+        safeAppend(buildDomainsOnePageCard, "المجالات");
+        safeAppend(buildSupportingRecordsCard, "السجلات الداعمة");
+        safeAppend(buildAsbtarExtrasCard, "إضافات أسبطر");
         if (!vp.querySelector("#customTenSlotsSection")) {
-          vp.appendChild(buildCustomTenSlotsCard());
+          safeAppend(buildCustomTenSlotsCard, "الخانات العشر");
         }
-        vp.appendChild(buildConclusionCard());
+        safeAppend(buildConclusionCard, "الختام");
       }
     }
 
-    function syncActiveDrawer() {
+    function syncActiveDrawer() { {
       document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.view === state.view);
       });
