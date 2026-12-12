@@ -1,0 +1,17 @@
+{
+  "name": "تهيئة أسبطر — ثانوية أسبطر مسارات",
+  "short_name": "تهيئة أسبطر",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#091b38",
+  "theme_color": "#0f2c59",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

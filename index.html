@@ -1,0 +1,3563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f2c59" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="تهيئة أسبطر" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>تهيئة أسبطر — ثانوية أسبطر مسارات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --maroon: #0f2c59;
+      --maroon-dark: #091b38;
+      --teal: #0e6b58;
+      --gold: #c89d3c;
+      --gold-light: #eef3fa;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #102038;
+      --muted: #52647a;
+      --border: #cfdceb;
+      --done: #0e6b58;
+      --not-done: #b42318;
+      --warn: #b5690e;
+      --font-ar: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-ar);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ar);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: var(--bg);
+    }
+
+    /* 1- الغلاف بتحديثه الجديد */
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      z-index: 120;
+      background: linear-gradient(135deg, #091b38 0%, #0f2c59 58%, #0e6b58 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      border: 2.5px solid var(--gold);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .cover-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-inner-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1.5px solid rgba(200, 157, 60, 0.72);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0.2) 100%);
+    }
+
+    .cover-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(200, 157, 60, 0.18);
+      color: #f9e6b8;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .cover-emblems-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .emblem-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px 3px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--gold);
+      color: var(--maroon-dark);
+      font-size: 10px;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .emblem-chip img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 38px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .cover-principal {
+      margin: 2px 0;
+      padding: 2px 11px;
+      border-radius: 999px;
+      background: rgba(255, 243, 207, 0.14);
+      border: 1px solid rgba(244, 214, 140, 0.7);
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff3cf;
+    }
+
+    .cover-subtitle {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f4d68c;
+    }
+
+    .cover-welcome-card {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(200, 157, 60, 0.55);
+      border-radius: 11px;
+      padding: 8px 11px;
+      text-align: right;
+    }
+
+    .cover-welcome-heading {
+      margin: 0 0 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f9e2a4;
+    }
+
+    .cover-welcome-text {
+      margin: 0;
+      font-size: 10.5px;
+      line-height: 1.48;
+      color: #f7f1e6;
+    }
+
+    .cover-below-welcome {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .cover-icons-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cover-icon-action {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(200, 157, 60, 0.6);
+      border-radius: 10px;
+      padding: 6px 4px;
+      color: #f9e6b8;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .cover-icon-action svg {
+      width: 15px;
+      height: 15px;
+      color: #f4d68c;
+      flex: 0 0 auto;
+    }
+
+    .cover-enter-btn {
+      width: 100%;
+      max-width: 310px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid #fff3cf;
+      background: linear-gradient(135deg, #d9ae4c, #b68624);
+      color: #091b38;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* 2- نسق الهامش: السطر الأول اسم المدير، الثاني إعداد وتصميم */
+    .two-line-margin {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .cover-margin {
+      font-size: 10px;
+      color: #f4dfab;
+      text-align: center;
+    }
+
+    .fixed-footer-note {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 5px 10px;
+      background: var(--gold-light);
+      border-top: 1.5px solid var(--gold);
+      color: var(--maroon-dark);
+      font-size: 10px;
+    }
+
+    .fixed-footer-note .margin-line-1 {
+      font-weight: 800;
+      color: var(--maroon-dark);
+    }
+
+    .fixed-footer-note .margin-line-2 {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* شريط علوي مضغوط بزر ثلاث خطوط */
+    .top-header {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .header-left-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hamburger-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--gold);
+      background: #fff;
+      flex: 0 0 auto;
+    }
+
+    .brand-titles {
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 9.5px;
+      color: #f4dfab;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .cover-reopen-btn {
+      flex: 0 0 auto;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(200, 157, 60, 0.22);
+      color: #f9e6b8;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      flex: 0 1 120px;
+      min-width: 72px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-size: 10.5px;
+      outline: none;
+    }
+
+    /* القائمة الجانبية */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 27, 56, 0.58);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(290px, 84vw);
+      max-width: 100vw;
+      background: var(--card);
+      border-left: 2px solid var(--gold);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .drawer-top-title {
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .drawer-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .drawer-group-label {
+      margin: 6px 2px 2px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      color: var(--maroon-dark);
+      font-size: 10.8px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .drawer-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .drawer-item svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: var(--maroon);
+    }
+
+    .drawer-item.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon-dark);
+    }
+
+    .drawer-item.active svg {
+      color: #f9e2a4;
+    }
+
+    .drawer-badge {
+      background: var(--maroon);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      flex: 0 0 auto;
+    }
+
+    .drawer-badge.ready {
+      background: var(--done);
+    }
+
+    /* منطقة المحتوى الداخلية */
+    .content-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-card {
+      width: 100%;
+      max-width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .welcome-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #fffdf8, #f7efe0);
+      border: 1px solid var(--gold);
+      border-right: 4px solid var(--maroon);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .welcome-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner-title {
+      margin: 0;
+      font-size: 11.8px;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .welcome-banner-body {
+      margin: 0;
+      font-size: 10.6px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .kpi-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+
+    .metric-cell {
+      background: #fcfaf5;
+      border: 1px solid #efe4cf;
+      border-radius: 8px;
+      padding: 6px 6px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--maroon);
+      line-height: 1.2;
+    }
+
+    .metric-val.pos { color: var(--done); }
+    .metric-val.neg { color: var(--not-done); }
+    .metric-val.warn { color: var(--warn); }
+
+    .metric-lbl {
+      font-size: 9.8px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: #fdf7ea;
+      border: 1px solid #e6cfa0;
+      color: var(--maroon-dark);
+      font-size: 10.4px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sub-group-title {
+      margin: 7px 0 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--gold-light);
+      border-right: 3px solid var(--maroon);
+      color: var(--maroon-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .school-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      color: var(--text);
+      font-size: 10.8px;
+      outline: none;
+    }
+
+    .field-input {
+      height: 28px;
+      padding: 0 8px;
+    }
+
+    .field-textarea {
+      min-height: 54px;
+      resize: vertical;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--gold);
+      background: #fff;
+    }
+
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 5px;
+    }
+
+    .req-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #efe4cf;
+      border-radius: 8px;
+      background: #fcfaf5;
+    }
+
+    .req-row.is-done {
+      background: #f2fbf5;
+      border-color: #bfe5cd;
+    }
+
+    .req-row.is-not-done {
+      background: #fff5f5;
+      border-color: #f1c4c4;
+    }
+
+    .req-text {
+      font-size: 10.6px;
+      line-height: 1.35;
+      color: var(--text);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .circle-actions {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .circle-btn {
+      min-width: 34px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1.5px solid #cbb99a;
+      background: #fff;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+
+    .circle-btn.done.active {
+      background: var(--done);
+      border-color: var(--done);
+      color: #fff;
+    }
+
+    .circle-btn.not-done.active {
+      background: var(--not-done);
+      border-color: var(--not-done);
+      color: #fff;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--gold-light);
+      color: var(--maroon-dark);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-btn.primary {
+      background: var(--maroon);
+      border-color: var(--maroon-dark);
+      color: #fff;
+    }
+
+    .mini-btn.open-link {
+      background: #eef7f1;
+      border-color: #9fd3b4;
+      color: #145c32;
+    }
+
+    .mini-btn.danger {
+      background: #fdecec;
+      border-color: #e6b8b8;
+      color: #8f1d1d;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.6px;
+    }
+
+    th {
+      background: var(--maroon);
+      color: #fff;
+      padding: 6px 8px;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px 8px;
+      border-top: 1px solid #efe4cf;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfaf5;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--gold-light);
+      color: var(--maroon-dark);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tag.crit { background: #fdecec; border-color: #e6b8b8; color: #8f1d1d; }
+    .tag.opp { background: #fef6e4; border-color: #e5c682; color: #8a5206; }
+    .tag.ok { background: #eaf7ef; border-color: #b7dfc7; color: #166534; }
+
+    .empty-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 12px 8px;
+    }
+
+    .notes-list {
+      margin: 4px 0 0;
+      padding: 0 16px 0 0;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .notes-list li {
+      margin-bottom: 3px;
+    }
+
+    .domain-entry-box {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      background: #fcfaf5;
+      margin-bottom: 7px;
+    }
+
+
+
+    .thuluth-title {
+      font-family: "Aref Ruqaa", "Cairo", serif !important;
+      font-size: 38px!important;
+      font-weight: 700 !important;
+      color: #fff6dc !important;
+      letter-spacing: 0;
+      line-height: 1.3 !important;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      margin: 4px 0 !important;
+    }
+    .thuluth-short-intro {
+      font-family: "Aref Ruqaa", "Cairo", serif !important;
+      font-size: 13.5px !important;
+      line-height: 1.55 !important;
+      color: #f9e8bc !important;
+    }
+    .round-choice-btn {
+      min-width: 58px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1.5px solid #9db4cf;
+      background: #ffffff;
+      color: var(--maroon-dark);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+    .round-choice-btn.active-done {
+      background: var(--done);
+      border-color: var(--done);
+      color: #fff;
+    }
+    .round-choice-btn.active-not-done {
+      background: var(--not-done);
+      border-color: var(--not-done);
+      color: #fff;
+    }
+    .round-choice-btn.active-file {
+      background: var(--maroon);
+      border-color: var(--gold);
+      color: #fff;
+    }
+
+    .page-progress-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef3fa;
+      border: 1px solid #c5d5ea;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+    .page-progress-track {
+      width: 58px;
+      height: 6px;
+      border-radius: 999px;
+      background: #d8e3f0;
+      overflow: hidden;
+    }
+    .page-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--maroon-dark);
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      z-index: 140;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- 1- الغلاف بتحديثه الجديد -->
+  <div id="coverScreen" class="cover-screen" role="dialog" aria-label="غلاف ملف التهيئة التفاعلي">
+    <div class="cover-inner-frame">
+      <div class="cover-top-badge">التقويم المدرسي الخارجي • ملف التهيئة الرقمي</div>
+
+      <div>
+        <h1 class="cover-title thuluth-title" id="coverSchoolTitle">ثانوية أسبطر</h1>
+        <div class="cover-subtitle">نظام المسارات • الإدارة العامة للتعليم بمنطقة حائل • الرقم الوزاري: S-M3973500</div>
+        <div class="cover-principal">مدير المدرسة: خلف فريح العنزي</div>
+      </div>
+
+      <div class="cover-emblems-bar" aria-label="الشعارات الرسمية والمدرسية">
+        <div class="emblem-chip">
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f2c59'/><rect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23c89d3c' stroke-width='2.5'/><path d='M32 13L10 24l22 11 22-11-22-11z' fill='%23f4d68c'/><path d='M18 30v11c0 5 6.3 9 14 9s14-4 14-9V30l-14 7-14-7z' fill='%23fff8e7'/><circle cx='32' cy='24' r='3' fill='%230f2c59'/></svg>" alt="شعار ثانوية أسبطر" onerror="this.onerror=null;this.src='icon-192.png';" />
+          <span>ثانوية أسبطر</span>
+        </div>
+        <div class="emblem-chip">
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e6b58'/><rect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23c89d3c' stroke-width='2.5'/><path d='M32 14c-8 0-14 5-14 12v10c0 6 6 11 14 14 8-3 14-8 14-14V26c0-7-6-12-14-12z' fill='%23ffffff'/><path d='M24 27h16M32 21v12' stroke='%230e6b58' stroke-width='3' stroke-linecap='round'/></svg>" alt="شعار وزارة التعليم" onerror="this.onerror=null;this.src='moe-logo.svg';" />
+          <span>وزارة التعليم</span>
+        </div>
+        <div class="emblem-chip">
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23091b38'/><rect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23c89d3c' stroke-width='2.5'/><circle cx='32' cy='31' r='14' fill='none' stroke='%23f4d68c' stroke-width='3'/><path d='M26 31l4 4 8-8' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/></svg>" alt="شعار هيئة التقويم والتدريب" onerror="this.onerror=null;this.src='etec-logo.svg';" />
+          <span>هيئة التقويم والتدريب</span>
+        </div>
+      </div>
+
+      <div class="cover-welcome-card">
+        <p class="cover-welcome-text thuluth-short-intro">
+          أهلاً بكم في ملف تهيئة ثانوية أسبطر للتقويم المدرسي الخارجي؛ منصة شاملة للسجلات والشواهد والمجالات.
+        </p>
+      </div>
+
+      <div class="cover-below-welcome">
+        <div class="cover-icons-row" style="grid-template-columns: repeat(5, 1fr);" aria-label="أيقونات الوصول السريع في الغلاف">
+          <button type="button" class="cover-icon-action" data-cover-nav="intro_steps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/></svg>
+            <span>الخطوات الخمس</span>
+          </button>
+          <button type="button" class="cover-icon-action" data-cover-nav="evidence">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>مصفوفة الشواهد</span>
+          </button>
+          <button type="button" class="cover-icon-action" data-cover-nav="eval_cards">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+            <span>التقويم والقدرات</span>
+          </button>
+          <button type="button" class="cover-icon-action" id="coverBtnExcelTemplate" title="تنزيل نموذج الإكسل للأسماء والأرقام">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>
+            <span>نموذج إكسل الأسماء والأرقام</span>
+          </button>
+          <a href="https://drive.google.com/drive/folders/1i5ncK1-dQY8LNfXCbJWdXwhl_mM7opCA" target="_blank" rel="noopener" class="cover-icon-action" style="text-decoration:none;" title="سحابة المعلومات الشاملة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+            <span>سحابة المعلومات الشاملة</span>
+          </a>
+        </div>
+
+        <button type="button" id="btnEnterApp" class="cover-enter-btn">
+          <span>الدخول إلى ملف التهيئة</span>
+          <span>←</span>
+        </button>
+      </div>
+
+      <!-- 2- نسق الهامش: السطر الأول اسم المدير، الثاني إعداد وتصميم -->
+      <div class="two-line-margin cover-margin">
+        <div>مدير المدرسة: خلف فريح العنزي</div>
+        <div>إعداد وتصميم: عياش الأسمر العنزي (مدير مدرسة متوسطة أسبطر وولي أمر)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- القائمة الجانبية -->
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="القائمة الجانبية">
+    <div class="drawer-top">
+      <div class="drawer-top-title">فهرس ملف التهيئة — ثانوية أسبطر</div>
+      <button type="button" id="btnCloseDrawer" class="drawer-close-btn" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-group-label">التهيئة والأساسيات</div>
+      <button type="button" class="drawer-item" data-view="intro_steps">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/></svg>
+          <span>٣. المقدمة والخطوات الخمس</span>
+        </span>
+      </button>
+      <button type="button" class="drawer-item" data-view="contacts">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          <span>٤. الأسماء وأرقام التواصل</span>
+        </span>
+        <span class="drawer-badge" id="drawerContactsCount">0</span>
+      </button>
+      <button type="button" class="drawer-item" data-view="requirements">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>٥. متطلبات الفريق (تم / لم يتم)</span>
+        </span>
+      </button>
+      <button type="button" class="drawer-item" data-view="records">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3V7z"/></svg>
+          <span>٦. السجلات الأساسية</span>
+        </span>
+      </button>
+      <button type="button" class="drawer-item" data-view="evidence">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>٧. مصفوفة الشواهد</span>
+        </span>
+      </button>
+
+      <div class="drawer-group-label">التقويم والقدرات والتحصيلي</div>
+      <button type="button" class="drawer-item" data-view="eval_cards">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>
+          <span>٨. التقويم والتحليل والتحسين والقدرات</span>
+        </span>
+      </button>
+
+      <div class="drawer-group-label">المجالات والملفات المساندة</div>
+      <button type="button" class="drawer-item" data-view="domains_one_page">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>٩-١٦. المجالات والملفات في صفحة واحدة</span>
+        </span>
+      </button>
+      <button type="button" class="drawer-item" data-view="supporting_records">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>سجلات الأداء والتقويم الخارجي</span>
+        </span>
+      </button>
+      <button type="button" class="drawer-item" data-view="asbtar_extras">
+        <span class="drawer-item-left"><span>١٧. إضافات ثانوية أسبطر (مسارات)</span></span>
+      </button>
+      <button type="button" class="drawer-item" data-view="conclusion">
+        <span class="drawer-item-left"><span>١٨. الخاتمة وبيانات المدرسة</span></span>
+      </button>
+      <button type="button" class="drawer-item active" data-view="all">
+        <span class="drawer-item-left"><span>عرض الملف كاملاً</span></span>
+      </button>
+
+      <div class="drawer-group-label">استيراد وتصدير</div>
+      <button type="button" class="drawer-item" id="drawerBtnSurveyExcel">
+        <span class="drawer-item-left"><span>استيراد جوالات (Excel)</span></span>
+        <span class="drawer-badge" id="drawerExcelCount">0</span>
+      </button>
+            <button type="button" class="drawer-item" id="drawerBtnExportJson">
+        <span class="drawer-item-left"><span>حفظ نسخة احتياطية (JSON)</span></span>
+      </button>
+      <button type="button" class="drawer-item" id="drawerBtnImportJson">
+        <span class="drawer-item-left"><span>استعادة نسخة (JSON)</span></span>
+      </button>
+      <input type="file" id="fileImportJson" accept=".json,application/json" hidden />
+      <button type="button" class="drawer-item" id="drawerBtnSchedulePdf">
+        <span class="drawer-item-left"><span>إرفاق ملف PDF</span></span>
+        <span class="drawer-badge" id="drawerPdfBadge">لا</span>
+      </button>
+      <a href="https://drive.google.com/drive/folders/1i5ncK1-dQY8LNfXCbJWdXwhl_mM7opCA" target="_blank" rel="noopener" class="drawer-item" style="text-decoration:none;">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>سحابة المعلومات الشاملة</span>
+        </span>
+        <span class="drawer-badge ready">رابط</span>
+      </a>
+    </div>
+  </aside>
+
+  <input type="file" id="fileSurveyExcel" accept=".xlsx,.xls,.csv" hidden />
+  <input type="file" id="fileSchedulePdf" accept="application/pdf,.pdf" hidden />
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-left-group">
+        <button type="button" id="btnOpenDrawer" class="hamburger-btn" aria-label="فتح القائمة الجانبية" title="القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="brand-box">
+          <img class="brand-icon" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%234a0810'/><rect x='3' y='3' width='58' height='58' rx='11' fill='none' stroke='%23c89d3c' stroke-width='2.5'/><path d='M32 13L10 24l22 11 22-11-22-11z' fill='%23f4d68c'/><path d='M18 30v11c0 5 6.3 9 14 9s14-4 14-9V30l-14 7-14-7z' fill='%23fff8e7'/><circle cx='32' cy='24' r='3' fill='%234a0810'/></svg>" alt="شعار ثانوية أسبطر" onerror="this.onerror=null;this.src='icon-192.png';" />
+          <div class="brand-titles">
+            <div class="brand-title" id="headerSchoolName">ثانوية أسبطر — مسارات</div>
+            <div class="brand-sub">ملف التهيئة التفاعلي</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a href="https://drive.google.com/drive/folders/1i5ncK1-dQY8LNfXCbJWdXwhl_mM7opCA" target="_blank" rel="noopener" class="cover-reopen-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:4px;" title="سحابة المعلومات الشاملة">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+          <span>سحابة المعلومات</span>
+        </a>
+        <button type="button" id="btnOpenCover" class="cover-reopen-btn" title="عرض الغلاف">الغلاف</button>
+        <input id="searchInput" class="search-box" type="search" placeholder="بحث سريع..." />
+      </div>
+    </header>
+
+    <main id="contentViewport" class="content-viewport"></main>
+
+    <!-- 2- نسق الهامش: السطر الأول اسم المدير، الثاني إعداد وتصميم -->
+    <footer class="fixed-footer-note" aria-label="الهامش الثابت">
+      <div class="two-line-margin">
+        <div class="margin-line-1">مدير المدرسة: خلف فريح العنزي</div>
+        <div class="margin-line-2">إعداد وتصميم: عياش الأسمر العنزي (مدير مدرسة متوسطة أسبطر وولي أمر)</div>
+      </div>
+    </footer>
+  </div>
+
+  <div id="statusToast" class="status-toast"></div>
+
+  <script>
+    const STORAGE_KEY = "asbtar_readiness_v6";
+    const PDF_DB_NAME = "asbtar_pdf_db_v6";
+    const PDF_STORE = "pdfs";
+
+    const SCHOOL_DEFAULTS = {
+      name: "ثانوية أسبطر — مسارات",
+      ministryId: "S-M3973500",
+      dept: "الإدارة العامة للتعليم بمنطقة حائل",
+      principal: "خلف فريح العنزي",
+      designer: "عياش الأسمر العنزي",
+      studentsCount: "204",
+      teachersCount: ""
+    };
+
+    const FIVE_STEPS = [
+      { step: "١", title: "تشكيل فرق العمل وتوزيع الأدوار", owner: "إدارة المدرسة واللجان", desc: "تحديد مسؤوليات المجالات والملفات ومتابعة الجاهزية اليومية." },
+      { step: "٢", title: "حصر السجلات وتحديث الشواهد", owner: "منسق التوثيق واللجان", desc: "ربط كل سجل وشاهد برابط مباشر يسهل فتحه ومشاهدته أثناء الزيارة." },
+      { step: "٣", title: "قراءة التقويم الذاتي والخارجي والقدرات والتحصيلي", owner: "لجنة التميز والجودة", desc: "متابعة نقاط القوة والجوانب الحرجة وأولويات خطة التحسين." },
+      { step: "٤", title: "تهيئة البيئة المدرسية والفصول والخدمات", owner: "الوكلاء والمنسقون", desc: "تجهيز مقر الفريق، الفصول الدراسية، النشاط، التطوع، الموهوبين، والموجه الصحي." },
+      { step: "٥", title: "التدقيق النهائي قبل الزيارة", owner: "مدير المدرسة", desc: "التحقق من اكتمال المتطلبات، وضوح الروابط، وجاهزية قوائم التواصل." }
+    ];
+
+    const INITIAL_CONTACTS = [
+      { id: "c1", name: "خلف فريح العنزي", role: "مدير المدرسة", phone: "966500000000", link: "" },
+      { id: "c2", name: "بندر شليويح العنزي", role: "رائد النشاط الطلابي", phone: "", link: "" },
+      { id: "c3", name: "أحمد صالح الحربي", role: "الموجه الطلابي", phone: "", link: "" },
+      { id: "c4", name: "عياش الأسمر العنزي", role: "إعداد وتصميم الملف / ولي أمر", phone: "", link: "" }
+    ];
+
+    const TEAM_REQUIREMENTS = [
+      "إرسال أرقام جولات الطلاب والمعلمين وأولياء أمور الطلاب بعد إضافة مفتاح الدولة ٩٦٦ على رقم الجوال من خلال ملف الإكسل",
+      "إرسال الجدول الدراسي مشتملاً على أسماء المعلمين والحصص والمواد الدراسية",
+      "تحديث بيانات المدرسة في برنامج نور",
+      "إرسال أسماء المعلمين مشتملاً على رقم السجل المدني",
+      "توفير مقر لأعضاء فريق التقويم المدرسي",
+      "وجود عدد ٢ كرسي في آخر الفصول التي سيتم زيارتها",
+      "التأكيد على المعلمين في اصطحاب خطة توزيع المقرر الدراسي مع أهداف المادة لأسبوع الزيارة فقط",
+      "الالتزام بتوجيهات هيئة تقويم التعليم بمنع التصوير"
+    ];
+
+    const REQUIRED_DOCUMENTS = [
+      "خطة المدرسة التشغيلية مع المتابعة",
+      "ملف التطوير المهني لمنسوبي المدرسة",
+      "ملف التوجيه الطلابي والبرامج العلاجية",
+      "ملف البرامج والأنشطة",
+      "ملف الشراكة المجتمعية",
+      "ملف التقويم الذاتي",
+      "ملف الأمن والسلامة",
+      "ملف الصيانة",
+      "ملف العمل التطوعي"
+    ];
+
+    const INITIAL_RECORDS = [
+      { id: "rec_1", code: "سجل-١", title: "الخطة التشغيلية للمدرسة ومؤشرات أدائها", owner: "الإدارة المدرسية", link: "" },
+      { id: "rec_2", code: "سجل-٢", title: "خطة التحسين المدرسية (التقويم الذاتي والخارجي)", owner: "لجنة التميز", link: "" },
+      { id: "rec_3", code: "سجل-٣", title: "سجل متابعة التحصيل الدراسي والاختبارات", owner: "وكيل الشؤون التعليمية", link: "" },
+      { id: "rec_4", code: "سجل-٤", title: "سجل الأمن والسلامة والخطط الإخلاء", owner: "منسق الأمن والسلامة", link: "" },
+      { id: "rec_5", code: "سجل-٥", title: "تقرير التقويم الذاتي — الدورة الثانية (86% التقدم)", owner: "منسق التقويم الذاتي", link: "" },
+      { id: "rec_6", code: "سجل-٦", title: "تقرير تحليل نتائج التقويم الذاتي — ثانوية أسبطر", owner: "لجنة الجودة", link: "" },
+      { id: "rec_7", code: "سجل-٧", title: "تقرير التقويم الخارجي — الدورة الأولى (70% الانطلاق)", owner: "إدارة المدرسة", link: "" },
+      { id: "rec_8", code: "سجل-٨", title: "تقرير تحليل نتائج التقويم الخارجي — ثانوية أسبطر", owner: "لجنة الجودة", link: "" },
+      { id: "rec_9", code: "سجل-٩", title: "خطة النشاط الطلابي اللاصفية الأسبوعية (1448هـ)", owner: "رائد النشاط", link: "" }
+    ];
+
+    const INITIAL_EVIDENCE = [
+      { id: "ev_1", code: "شاهد-١", title: "تقرير التقويم المدرسي الذاتي (الدورة الثانية — 86%)", domain: "التقويم الذاتي", status: "مكتمل", link: "" },
+      { id: "ev_2", code: "شاهد-٢", title: "تحليل نتائج التقويم الذاتي وأولويات التحسين (3-1-1-1 و3-1-1-2)", domain: "خطة التحسين", status: "مكتمل", link: "" },
+      { id: "ev_3", code: "شاهد-٣", title: "تقرير التقويم المدرسي الخارجي (الدورة الأولى — 70%)", domain: "التقويم الخارجي", status: "مكتمل", link: "" },
+      { id: "ev_4", code: "شاهد-٤", title: "تحليل نتائج التقويم الخارجي (43 مؤشراً)", domain: "التقويم الخارجي", status: "مكتمل", link: "" },
+      { id: "ev_5", code: "شاهد-٥", title: "بطاقات القدرات العامة والتحصيلي العلمي ومؤشراتها", domain: "نواتج التعلم", status: "مكتمل", link: "" },
+      { id: "ev_6", code: "شاهد-٦", title: "شواهد النشاط الطلابي والتطوع والموهوبين والموجه الصحي", domain: "الملفات المساندة", status: "قيد التحديث", link: "" }
+    ];
+
+    const EVAL_SUMMARY_DATA = {
+      selfEval: {
+        cycle: "الدورة الثانية (ذاتي)",
+        perf: "86%",
+        level: "التقدم",
+        students: "204",
+        indicators: "45 (43 قوة، 1 فرصة، 1 حرج)",
+        analysis: "أعلى المجالات: التعليم والتعلم (97.5%) والبيئة المدرسية (97.5%)، يليهما الإدارة المدرسية (96.25%)، ونواتج التعلم (60%).",
+        improvement: "رفع المؤشر (3-1-1-1) من 49.16% إلى 75% والمؤشر (3-1-1-2) من 53.17% إلى 75%."
+      },
+      extEval: {
+        cycle: "الدورة الأولى (خارجي)",
+        perf: "70%",
+        level: "الانطلاق",
+        students: "203",
+        indicators: "43 (24 قوة، 17 فرصة، 2 حرج)",
+        analysis: "البيئة المدرسية (83.5%) والإدارة المدرسية (78%) والتعليم والتعلم (66%) ونواتج التعلم (59%).",
+        improvement: "معالجة الجوانب الحرجة وأولويات التحسين في مهارات التفكير العليا والقدرات والتحصيلي والمتابعة."
+      },
+      aptitudeTahseeli: [
+        { exam: "التحصيلي - علمي", avg: "54", tested: "177", admin: "57.75", kingdom: "62.39", change: "-0.07%", national: "9.54% (1983/2192)", percentile: "21.59% (70/89)", aboveAvg: "33.9%" },
+        { exam: "القدرات العامة - علمي", avg: "56.3", tested: "180", admin: "61.61", kingdom: "65.72", change: "+0.52%", national: "7.94% (2029/2204)", percentile: "15.91% (75/89)", aboveAvg: "48.9%" }
+      ]
+    };
+
+    const DOMAIN_CONFIGS = {
+      domain_admin: {
+        title: "٩. مجال الإدارة المدرسية",
+        desc: "التخطيط التشغيلي، قيادة العملية التعليمية، الشراكة المجتمعية، التطوير المؤسسي، ومتابعة تنفيذ الخطط.",
+        defaultScore: "96.25% (ذاتي) / 78% (خارجي)"
+      },
+      domain_teaching: {
+        title: "١٠. مجال التعليم والتعلم",
+        desc: "بناء خبرات التعلم، تقويم التعلم، تنويع الاستراتيجيات، وتفعيل خطط توزيع المقررات وأهداف الدروس.",
+        defaultScore: "97.5% (ذاتي) / 66% (خارجي)"
+      },
+      domain_outcomes: {
+        title: "١١. مجال نواتج التعلم",
+        desc: "التحصيل التعليمي، نتائج القدرات والتحصيلي، التطور الشخصي والصحي والاجتماعي، ومعالجة الفجوات.",
+        defaultScore: "60% (ذاتي) / 59% (خارجي)"
+      },
+      domain_env: {
+        title: "١٢. مجال البيئة المدرسية",
+        desc: "جاهزية المبنى المدرسي، مرافق نظام المسارات، الصيانة، الأمن والسلامة، وتهيئة بيئة جاذبة وآمنة.",
+        defaultScore: "97.5% (ذاتي) / 83.5% (خارجي)"
+      },
+      activity: {
+        title: "١٣. النشاط الطلابي",
+        desc: "الخطة الأسبوعية للنشاط الطلابي، القيم التربوية، البرامج المستمرة، والفعاليات والمبادرات الطلابية.",
+        defaultScore: "رائد النشاط: بندر شليويح العنزي"
+      },
+      volunteering: {
+        title: "١٤. ملف التطوع",
+        desc: "الفرص التطوعية في نظام العمل التطوعي، ساعات التطوع للطلاب، والشراكات المجتمعية التطوعية.",
+        defaultScore: "ملف العمل التطوعي"
+      },
+      gifted: {
+        title: "١٥. ملف الموهوبين",
+        desc: "اكتشاف الموهوبين في المرحلة الثانوية (مسارات)، برامج الرعاية والإثراء، والمسابقات والابتكار.",
+        defaultScore: "رعاية الموهوبين والموهوبات"
+      },
+      health_counselor: {
+        title: "١٦. الموجه الصحي",
+        desc: "التوعية الصحية، الوقاية والسلامة الصحية، متابعة الحالات الصحية، وبرامج الشراكة الصحية.",
+        defaultScore: "الإرشاد الصحي والوقائي"
+      }
+    };
+
+    const ASBTAR_EXTRAS = [
+      "متابعة مسارات الثانوية (المسار العام / علوم الحاسب والهندسة / الصحة والحياة وغيرها) وتهيئة الطلاب للاختيار والتميز.",
+      "برامج رفع جاهزية طلاب الثانوية لاختباري القدرات العامة والتحصيلي العلمي عبر خطط دعم منظمة.",
+      "تعزيز التكامل بين المدرسة والأسرة والمجتمع المحلي في أسبطر لدعم الانضباط والتحصيل والسلوك الإيجابي."
+    ];
+
+    const state = {
+      view: "all",
+      query: "",
+      school: { ...SCHOOL_DEFAULTS },
+      checks: {},
+      contacts: INITIAL_CONTACTS.map((c) => ({ ...c })),
+      records: INITIAL_RECORDS.map((r) => ({ ...r })),
+      evidence: INITIAL_EVIDENCE.map((e) => ({ ...e })),
+      domainEntries: {},
+      lists: DEFAULT_SURVEY_LISTS,
+      pdfMeta: null,
+      pdfUrl: null
+    };
+
+
+    const ATT_STORE = "attachments";
+
+    function openFullDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(PDF_DB_NAME, 2);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(PDF_STORE)) {
+            req.result.createObjectStore(PDF_STORE);
+          }
+          if (!req.result.objectStoreNames.contains(ATT_STORE)) {
+            req.result.createObjectStore(ATT_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAttachmentBlob(attId, file) {
+      const db = await openFullDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(ATT_STORE, "readwrite");
+        tx.objectStore(ATT_STORE).put({ name: file.name, type: file.type || "application/octet-stream", blob: file }, attId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAttachmentUrl(attId, fallbackDataUrl) {
+      try {
+        const db = await openFullDb();
+        return await new Promise((resolve) => {
+          const tx = db.transaction(ATT_STORE, "readonly");
+          const req = tx.objectStore(ATT_STORE).get(attId);
+          req.onsuccess = () => {
+            if (req.result && req.result.blob instanceof Blob) {
+              resolve(URL.createObjectURL(req.result.blob));
+            } else {
+              resolve(fallbackDataUrl || "");
+            }
+          };
+          req.onerror = () => resolve(fallbackDataUrl || "");
+        });
+      } catch (e) {
+        return fallbackDataUrl || "";
+      }
+    }
+
+
+    const EMBEDDED_SURVEY_EXCEL_B64 = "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";
+    const EMBEDDED_SURVEY_EXCEL_NAME = "نموذج_جمع_بيانات_ارقام_الجوالات_استبانات_التقويم_المدرسي_الخارجي.xlsx";
+
+
+    const DEFAULT_SURVEY_LISTS = (() => {
+      try {
+        const binary = atob(EMBEDDED_SURVEY_EXCEL_B64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const wb = XLSX.read(bytes, { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        const pArr = [], tArr = [], sArr = [];
+        for (let r = 5; r < rawRows.length; r++) {
+          const row = rawRows[r] || [];
+          const p = formatPhone966(row[0]);
+          const t = formatPhone966(row[1]);
+          const s = formatPhone966(row[2]);
+          if (p) pArr.push({ "رقم الجوال": p });
+          if (t) tArr.push({ "رقم الجوال": t });
+          if (s) sArr.push({ "رقم الجوال": s });
+        }
+        return { parents: pArr, teachers: tArr, students: sArr };
+      } catch (e) {
+        return { parents: [], teachers: [], students: [] };
+      }
+    })();
+
+    function downloadEmbeddedSurveyExcel() {
+      try {
+        const binary = atob(EMBEDDED_SURVEY_EXCEL_B64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = EMBEDDED_SURVEY_EXCEL_NAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        // Also populate state.lists if empty so drawer badge reflects loaded numbers
+        const totalExisting = (state.lists.parents?.length || 0) + (state.lists.teachers?.length || 0) + (state.lists.students?.length || 0);
+        if (totalExisting === 0) {
+          const wb = XLSX.read(bytes, { type: "array" });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+          const pArr = [], tArr = [], sArr = [];
+          for (let r = 5; r < rawRows.length; r++) {
+            const row = rawRows[r] || [];
+            const p = formatPhone966(row[0]);
+            const t = formatPhone966(row[1]);
+            const s = formatPhone966(row[2]);
+            if (p) pArr.push({ "رقم الجوال": p });
+            if (t) tArr.push({ "رقم الجوال": t });
+            if (s) sArr.push({ "رقم الجوال": s });
+          }
+          state.lists = { parents: pArr, teachers: tArr, students: sArr };
+          saveState();
+        }
+        showToast("تم تحميل نموذج إكسل أرقام الجوالات وربطه بالملف");
+      } catch (err) {
+        showToast("تعذر تنزيل نموذج الإكسل");
+      }
+    }
+
+    function downloadContactsExcelTemplate() {
+      try {
+        const rows = [
+          ["م", "الاسم الكامل", "الصفة / الدور", "رقم الجوال (966)", "ملاحظات"],
+          [1, "خلف فريح العنزي", "مدير المدرسة", "966500000000", "إدارة المدرسة"],
+          [2, "بندر شليويح العنزي", "رائد النشاط الطلابي", "966500000001", "النشاط الطلابي"],
+          [3, "أحمد صالح الحربي", "الموجه الطلابي", "966500000002", "التوجيه الطلابي"],
+          [4, "عياش الأسمر العنزي", "إعداد وتصميم الملف / ولي أمر", "966500000003", "التهيئة والتوثيق"]
+        ];
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "الأسماء والأرقام");
+        XLSX.writeFile(wb, "نموذج_الاسماء_والارقام_ثانوية_اسبطر.xlsx");
+        showToast("تم تنزيل نموذج الإكسل للأسماء والأرقام");
+      } catch (e) {
+        showToast("تعذر إنشاء ملف الإكسل");
+      }
+    }
+
+    function computePageProgress(viewKey) {
+      let pct = 0;
+      let label = "0%";
+      if (viewKey === "intro_steps") {
+        pct = 100;
+        label = "5/5 خطوات";
+      } else if (viewKey === "contacts") {
+        const withPhone = (state.contacts || []).filter((c) => c.phone && c.phone.trim()).length;
+        pct = state.contacts.length ? Math.round((withPhone / state.contacts.length) * 100) : 0;
+        label = `${withPhone}/${state.contacts.length} (${pct}%)`;
+      } else if (viewKey === "requirements") {
+        const total = TEAM_REQUIREMENTS.length + REQUIRED_DOCUMENTS.length;
+        const done = [...TEAM_REQUIREMENTS.map((_, i) => "req_" + i), ...REQUIRED_DOCUMENTS.map((_, i) => "doc_" + i)].filter(
+          (id) => state.checks[id] === "done"
+        ).length;
+        pct = total ? Math.round((done / total) * 100) : 0;
+        label = `${done}/${total} (${pct}%)`;
+      } else if (viewKey === "records") {
+        const ready = (state.records || []).filter((r) => !!(r.link || r.fileName)).length;
+        pct = state.records.length ? Math.round((ready / state.records.length) * 100) : 0;
+        label = `${ready}/${state.records.length} (${pct}%)`;
+      } else if (viewKey === "evidence") {
+        const ready = (state.evidence || []).filter((e) => e.status === "مكتمل" || !!(e.link || e.fileName)).length;
+        pct = state.evidence.length ? Math.round((ready / state.evidence.length) * 100) : 0;
+        label = `${ready}/${state.evidence.length} (${pct}%)`;
+      } else if (viewKey === "eval_cards") {
+        pct = 100;
+        label = "مكتمل (100%)";
+      } else if (viewKey === "domains_one_page") {
+        const keys = Object.keys(DOMAIN_CONFIGS);
+        const filled = keys.filter((k) => {
+          const d = state.domainEntries[k];
+          return d && (d.note || d.fileName || (d.items && d.items.length));
+        }).length;
+        pct = keys.length ? Math.round((filled / keys.length) * 100) : 0;
+        label = `${filled}/${keys.length} (${pct}%)`;
+      } else if (viewKey === "supporting_records") {
+        ensureSupportingState();
+        let totalItems = 0, attachedItems = 0;
+        SUPPORTING_RECORD_GROUPS.forEach((grp, gIdx) => {
+          const baseCount = grp.items.length;
+          const extraCount = (state.supportingData.extraItems[gIdx] || []).length;
+          totalItems += baseCount + extraCount;
+          for (let rIdx = 0; rIdx < baseCount; rIdx++) {
+            const att = state.supportingData.attachments[`sup_${gIdx}_${rIdx}`];
+            if (att && att.fileName) attachedItems++;
+          }
+          for (let eIdx = 0; eIdx < extraCount; eIdx++) {
+            const att = state.supportingData.attachments[`sup_ex_${gIdx}_${eIdx}`];
+            if (att && att.fileName) attachedItems++;
+          }
+        });
+        pct = totalItems ? Math.round((attachedItems / totalItems) * 100) : 0;
+        label = `${attachedItems}/${totalItems} (${pct}%)`;
+      } else if (viewKey === "asbtar_extras") {
+        pct = 100;
+        label = "3/3 (100%)";
+      } else if (viewKey === "conclusion") {
+        const hasSchool = !!(state.school.name && state.school.ministryId && state.school.principal);
+        pct = hasSchool ? (state.pdfMeta ? 100 : 75) : 25;
+        label = `${pct}%`;
+      } else if (viewKey === "custom_slots") {
+        ensureCustomTenSlots();
+        const filled = state.customSlots.filter((s) => !!(s.title || s.fileName)).length;
+        pct = Math.round((filled / 10) * 100);
+        label = `${filled}/10 (${pct}%)`;
+      } else {
+        const allKeys = ["contacts", "requirements", "records", "evidence", "domains_one_page", "supporting_records", "custom_slots"];
+        const sum = allKeys.reduce((acc, k) => acc + computePageProgress(k).pct, 0);
+        pct = Math.round(sum / allKeys.length);
+        label = `الإجمالي ${pct}%`;
+      }
+      return { pct, label };
+    }
+
+    function buildProgressBadgeHtml(viewKey) {
+      const p = computePageProgress(viewKey);
+      return `
+        <span class="page-progress-box" title="مؤشر إنجاز الصفحة">
+          <span>إنجاز: ${p.label}</span>
+          <span class="page-progress-track"><span class="page-progress-fill" style="width:${p.pct}%;"></span></span>
+        </span>
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openDrawer() {
+      document.getElementById("sideDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function normalizeUrl(url) {
+      const u = String(url ?? "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      return "https://" + u;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            school: state.school,
+            checks: state.checks,
+            contacts: state.contacts,
+            records: state.records,
+            evidence: state.evidence,
+            domainEntries: state.domainEntries,
+            supportingLinks: state.supportingLinks || {},
+            supportingData: state.supportingData || { customNames: {}, extraItems: {}, attachments: {} },
+            customSlots: state.customSlots || Array.from({ length: 10 }, () => ({ title: '', fileName: '', fileDataUrl: '' })),
+            lists: state.lists,
+            pdfMeta: state.pdfMeta
+          })
+        );
+      } catch (e) {}
+      syncHeaderAndCover();
+      updateBadges();
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          state.school = { ...SCHOOL_DEFAULTS, ...(p.school || {}) };
+          state.checks = p.checks && typeof p.checks === "object" ? p.checks : {};
+          state.contacts = Array.isArray(p.contacts) && p.contacts.length ? p.contacts : INITIAL_CONTACTS.map((c) => ({ ...c }));
+          state.records = Array.isArray(p.records) && p.records.length ? p.records : INITIAL_RECORDS.map((r) => ({ ...r }));
+          state.evidence = Array.isArray(p.evidence) && p.evidence.length ? p.evidence : INITIAL_EVIDENCE.map((e) => ({ ...e }));
+          state.domainEntries = p.domainEntries && typeof p.domainEntries === "object" ? p.domainEntries : {};
+          state.supportingLinks = p.supportingLinks && typeof p.supportingLinks === "object" ? p.supportingLinks : {};
+          state.supportingData = p.supportingData && typeof p.supportingData === "object" ? p.supportingData : { customNames: {}, extraItems: {}, attachments: {} };
+          state.customSlots = Array.isArray(p.customSlots) && p.customSlots.length === 10 ? p.customSlots : Array.from({ length: 10 }, () => ({ title: '', fileName: '', fileDataUrl: '' }));
+          const lp = Array.isArray(p.lists?.parents) ? p.lists.parents : [];
+          const lt = Array.isArray(p.lists?.teachers) ? p.lists.teachers : [];
+          const ls = Array.isArray(p.lists?.students) ? p.lists.students : [];
+          if (lp.length + lt.length + ls.length === 0) {
+            state.lists = {
+              parents: [...DEFAULT_SURVEY_LISTS.parents],
+              teachers: [...DEFAULT_SURVEY_LISTS.teachers],
+              students: [...DEFAULT_SURVEY_LISTS.students]
+            };
+          } else {
+            state.lists = { parents: lp, teachers: lt, students: ls };
+          }
+          state.pdfMeta = p.pdfMeta || null;
+        }
+      } catch (e) {}
+      syncHeaderAndCover();
+      updateBadges();
+    }
+
+    function syncHeaderAndCover() {
+      const name = (state.school.name || "").trim() || SCHOOL_DEFAULTS.name;
+      const hName = document.getElementById("headerSchoolName");
+      const cName = document.getElementById("coverSchoolTitle");
+      if (hName) hName.textContent = name;
+      if (cName) cName.textContent = name;
+    }
+
+    function updateBadges() {
+      const cBadge = document.getElementById("drawerContactsCount");
+      if (cBadge) cBadge.textContent = state.contacts.length;
+
+      const totalPhones = state.lists.parents.length + state.lists.teachers.length + state.lists.students.length;
+      const eBadge = document.getElementById("drawerExcelCount");
+      if (eBadge) eBadge.textContent = totalPhones;
+
+      const pBadge = document.getElementById("drawerPdfBadge");
+      if (pBadge) {
+        if (state.pdfMeta) {
+          pBadge.textContent = "تم";
+          pBadge.classList.add("ready");
+        } else {
+          pBadge.textContent = "لا";
+          pBadge.classList.remove("ready");
+        }
+      }
+    }
+
+    function matchesQuery(txt) {
+      const q = state.query.trim().toLowerCase();
+      if (!q) return true;
+      return String(txt || "").toLowerCase().includes(q);
+    }
+
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(PDF_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(PDF_STORE)) {
+            req.result.createObjectStore(PDF_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfToDb(file) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE, "readwrite");
+        tx.objectStore(PDF_STORE).put(file, "attached_pdf");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadPdfFromDb() {
+      try {
+        const db = await openPdfDb();
+        const tx = db.transaction(PDF_STORE, "readonly");
+        const req = tx.objectStore(PDF_STORE).get("attached_pdf");
+        req.onsuccess = () => {
+          if (req.result instanceof Blob) {
+            if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+            state.pdfUrl = URL.createObjectURL(req.result);
+            render();
+          }
+        };
+      } catch (e) {}
+    }
+
+    async function handlePdfUpload(file) {
+      if (!file) return;
+      await savePdfToDb(file);
+      if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+      state.pdfUrl = URL.createObjectURL(file);
+      state.pdfMeta = { name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)) };
+      saveState();
+      render();
+      showToast("تم إرفاق ملف PDF");
+    }
+
+    function formatPhone966(val) {
+      let s = String(val ?? "").trim();
+      if (!s) return "";
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      s = s.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)));
+      let digits = s.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00966")) digits = digits.slice(2);
+      if (digits.startsWith("966")) return digits;
+      if (digits.startsWith("05") && digits.length === 10) return "966" + digits.slice(1);
+      if (digits.startsWith("5") && digits.length === 9) return "966" + digits;
+      if (digits.startsWith("0")) digits = digits.slice(1);
+      return "966" + digits;
+    }
+
+    function handleSurveyExcel(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+          const parents = [], teachers = [], students = [];
+          let colMap = { parents: 0, teachers: 1, students: 2 }, startRow = 4;
+
+          for (let r = 0; r < Math.min(rawRows.length, 8); r++) {
+            const joined = (rawRows[r] || []).map((c) => String(c ?? "").trim());
+            const pIdx = joined.findIndex((c) => /أولياء الأمور|ولي الأمر/i.test(c));
+            const tIdx = joined.findIndex((c) => /المعلمين|معلم/i.test(c));
+            const sIdx = joined.findIndex((c) => /الطلاب|طالب/i.test(c));
+            if (pIdx !== -1 || tIdx !== -1 || sIdx !== -1) {
+              if (pIdx !== -1) colMap.parents = pIdx;
+              if (tIdx !== -1) colMap.teachers = tIdx;
+              if (sIdx !== -1) colMap.students = sIdx;
+              startRow = r + 1;
+              break;
+            }
+          }
+
+          for (let r = startRow; r < rawRows.length; r++) {
+            const row = rawRows[r] || [];
+            const p = formatPhone966(row[colMap.parents]);
+            const t = formatPhone966(row[colMap.teachers]);
+            const s = formatPhone966(row[colMap.students]);
+            if (p) parents.push({ "رقم الجوال": p });
+            if (t) teachers.push({ "رقم الجوال": t });
+            if (s) students.push({ "رقم الجوال": s });
+          }
+
+          const total = parents.length + teachers.length + students.length;
+          if (!total) {
+            showToast("لم يتم العثور على أرقام في الملف");
+            return;
+          }
+          state.lists = { parents, teachers, students };
+          saveState();
+          showToast(`تم استيراد ${total} رقم جوال`);
+        } catch (err) {
+          showToast("تعذر قراءة الملف");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function promptForLink(currentUrl, label) {
+      const input = window.prompt(`أدخل رابط (${label}):`, currentUrl || "https://");
+      if (input === null) return null;
+      const trimmed = input.trim();
+      return trimmed ? normalizeUrl(trimmed) : "";
+    }
+
+    /* 3- المقدمة والترحيب والخطوات الخمس */
+    function buildIntroStepsCard() {
+      const filteredSteps = FIVE_STEPS.filter((s) => matchesQuery(`${s.step} ${s.title} ${s.owner} ${s.desc}`));
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="welcome-banner" style="margin-bottom:8px;">
+          <div class="welcome-banner-head">
+            <h2 class="welcome-banner-title">٣. المقدمة والترحيب والخطوات الخمس — ثانوية أسبطر (مسارات)</h2>
+            <div class="mini-actions">
+              <a href="https://drive.google.com/drive/folders/1i5ncK1-dQY8LNfXCbJWdXwhl_mM7opCA" target="_blank" rel="noopener" class="mini-btn open-link" title="سحابة المعلومات الشاملة">☁️ سحابة المعلومات الشاملة</a>
+              <button type="button" class="mini-btn" id="btnShowCoverFromIntro">الغلاف</button>
+            </div>
+          </div>
+          <p class="welcome-banner-body">
+            مرحباً بكم في ملف التهيئة التفاعلي لـ <strong>${escapeAttr(state.school.name)}</strong> (${escapeAttr(state.school.ministryId)}) بإشراف مدير المدرسة <strong>${escapeAttr(state.school.principal)}</strong>. صُمم هذا الملف لتنظيم العمل المؤسسي وتوثيق الشواهد والروابط وتيسير الاطلاع عليها وفق الخطوات الخمس المعتمدة.
+          </p>
+        </div>
+
+        <div class="sub-group-title">الخطوات الخمس للتهيئة والاستعداد</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الخطوة</th>
+                <th>المحور</th>
+                <th>المسؤول</th>
+                <th>الوصف الإجرائي</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filteredSteps.length
+                  ? filteredSteps
+                      .map(
+                        (s) => `
+                        <tr>
+                          <td><span class="tag">${s.step}</span></td>
+                          <td><strong>${s.title}</strong></td>
+                          <td>${s.owner}</td>
+                          <td>${s.desc}</td>
+                        </tr>
+                      `
+                      )
+                      .join("")
+                  : `<tr><td colspan="4" class="empty-note">لا توجد خطوات مطابقة للبحث</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+      card.querySelector("#btnShowCoverFromIntro").addEventListener("click", () => {
+        document.getElementById("coverScreen").classList.remove("hidden");
+      });
+      return card;
+    }
+
+    /* 4- صفحة الأسماء وأرقام التواصل واللجنة (تعديل وإضافة ونموذج الإكسل) */
+    function buildContactsCard() {
+      const filtered = state.contacts.filter((c) => matchesQuery(`${c.name} ${c.role} ${c.phone}`));
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٤. الأسماء وأرقام التواصل واللجنة</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("contacts")}
+            <button type="button" class="mini-btn primary" id="btnDownloadContactsExcel">⬇️ تحميل نموذج الإكسل</button>
+            <button type="button" class="mini-btn open-link" id="btnImportContactsExcel">⬆️ استيراد ملف الإكسل</button>
+            <span class="tag">${filtered.length}</span>
+          </div>
+        </div>
+
+        <div class="school-form-grid" style="margin-bottom:8px;">
+          <div class="field-box">
+            <label class="field-label" for="inpContactName">الاسم</label>
+            <input id="inpContactName" class="field-input" type="text" placeholder="مثال: أ. فلان الفلاني" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpContactRole">الصفة / الدور في اللجنة</label>
+            <input id="inpContactRole" class="field-input" type="text" placeholder="مثال: عضو لجنة التهيئة" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpContactPhone">رقم الجوال (966)</label>
+            <input id="inpContactPhone" class="field-input" type="text" placeholder="9665xxxxxxxx" />
+          </div>
+        </div>
+        <div class="mini-actions" style="margin-bottom:8px;">
+          <button type="button" class="mini-btn primary" id="btnAddContact">+ إضافة عضو / رقم</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>الاسم</th>
+                <th>الصفة / الدور</th>
+                <th>رقم التواصل</th>
+                <th>تعديل / حذف</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length
+                  ? filtered
+                      .map(
+                        (c, i) => `
+                          <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${escapeAttr(c.name)}</strong></td>
+                            <td>${escapeAttr(c.role)}</td>
+                            <td>${escapeAttr(c.phone || "—")}</td>
+                            <td>
+                              <div class="mini-actions">
+                                <button type="button" class="mini-btn" data-edit-contact="${c.id}">✏️ تعديل الاسم والرقم</button>
+                                <button type="button" class="mini-btn danger" data-del-contact="${c.id}">حذف</button>
+                              </div>
+                            </td>
+                          </tr>
+                        `
+                      )
+                      .join("")
+                  : `<tr><td colspan="5" class="empty-note">لا توجد أسماء مطابقة للبحث</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      card.querySelector("#btnDownloadContactsExcel").addEventListener("click", downloadContactsExcelTemplate);
+      card.querySelector("#btnImportContactsExcel").addEventListener("click", () => {
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.accept = ".xlsx,.xls,.csv";
+        picker.onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = new Uint8Array(ev.target.result);
+              const wb = XLSX.read(data, { type: "array" });
+              const sheet = wb.Sheets[wb.SheetNames[0]];
+              const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+              const imported = [];
+              for (let r = 1; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const name = String(row[1] ?? row[0] ?? "").trim();
+                const role = String(row[2] ?? row[1] ?? "").trim();
+                const phone = formatPhone966(row[3] ?? row[2] ?? "") || String(row[3] ?? "").trim();
+                if (name && !/^الاسم/i.test(name)) {
+                  imported.push({
+                    id: "c_" + Date.now() + "_" + r,
+                    name,
+                    role: role || "منسوب المدرسة",
+                    phone
+                  });
+                }
+              }
+              if (!imported.length) {
+                showToast("لم يتم العثور على أسماء صالحة في الملف");
+                return;
+              }
+              state.contacts = imported;
+              saveState();
+              render();
+              showToast(`تم استيراد ${imported.length} اسم من الإكسل`);
+            } catch (err) {
+              showToast("تعذر قراءة ملف الإكسل");
+            }
+          };
+          reader.readAsArrayBuffer(f);
+        };
+        picker.click();
+      });
+
+      card.querySelector("#btnAddContact").addEventListener("click", () => {
+        const name = card.querySelector("#inpContactName").value.trim();
+        const role = card.querySelector("#inpContactRole").value.trim();
+        const phone = formatPhone966(card.querySelector("#inpContactPhone").value.trim()) || card.querySelector("#inpContactPhone").value.trim();
+        if (!name) {
+          showToast("يرجى إدخال الاسم");
+          return;
+        }
+        state.contacts.push({
+          id: "c_" + Date.now(),
+          name,
+          role: role || "عضو لجنة التهيئة",
+          phone
+        });
+        saveState();
+        render();
+        showToast("تمت إضافة الاسم والرقم بنجاح");
+      });
+
+      card.querySelectorAll("[data-edit-contact]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.contacts.find((x) => x.id === btn.dataset.editContact);
+          if (!item) return;
+          const newName = window.prompt("تعديل الاسم:", item.name || "");
+          if (newName === null) return;
+          const newRole = window.prompt("تعديل الصفة / الدور في اللجنة:", item.role || "");
+          if (newRole === null) return;
+          const newPhoneRaw = window.prompt("تعديل رقم الجوال (966):", item.phone || "");
+          if (newPhoneRaw === null) return;
+          item.name = newName.trim() || item.name;
+          item.role = newRole.trim() || item.role;
+          item.phone = formatPhone966(newPhoneRaw.trim()) || newPhoneRaw.trim();
+          saveState();
+          render();
+          showToast("تم تحديث بيانات الاسم والرقم");
+        });
+      });
+
+      card.querySelectorAll("[data-del-contact]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.contacts = state.contacts.filter((x) => x.id !== btn.dataset.delContact);
+          saveState();
+          render();
+          showToast("تم حذف السطر");
+        });
+      });
+
+      return card;
+    }
+
+    /* 5- متطلبات الفريق المطلوبة اختيار أزرار تم / لم يتم */
+    function buildRequirementsCard() {
+      const teamFiltered = TEAM_REQUIREMENTS.map((t, idx) => ({ id: "req_" + idx, text: t })).filter((x) => matchesQuery(x.text));
+      const docsFiltered = REQUIRED_DOCUMENTS.map((t, idx) => ({ id: "doc_" + idx, text: t })).filter((x) => matchesQuery(x.text));
+      const totalAll = TEAM_REQUIREMENTS.length + REQUIRED_DOCUMENTS.length;
+      const doneAll = [...TEAM_REQUIREMENTS.map((_, i) => "req_" + i), ...REQUIRED_DOCUMENTS.map((_, i) => "doc_" + i)].filter(
+        (id) => state.checks[id] === "done"
+      ).length;
+
+      const renderRows = (arr) =>
+        arr.length
+          ? arr
+              .map((item) => {
+                const st = state.checks[item.id] || "";
+                const cls = st === "done" ? "is-done" : st === "not-done" ? "is-not-done" : "";
+                return `
+                  <div class="req-row ${cls}">
+                    <div class="req-text">${escapeAttr(item.text)}</div>
+                    <div class="circle-actions">
+                      <button type="button" class="circle-btn done ${st === "done" ? "active" : ""}" data-req-id="${item.id}" data-val="done">تم</button>
+                      <button type="button" class="circle-btn not-done ${st === "not-done" ? "active" : ""}" data-req-id="${item.id}" data-val="not-done">لم يتم</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="empty-note">لا توجد بنود مطابقة</div>`;
+
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٥. متطلبات الفريق والوثائق المطلوبة (تم / لم يتم)</h2>
+          <div class="mini-actions">${buildProgressBadgeHtml("requirements")}<span class="tag">تم: ${doneAll} / ${totalAll}</span></div>
+        </div>
+
+        <div class="sub-group-title">متطلبات الفريق</div>
+        <div class="req-grid">${renderRows(teamFiltered)}</div>
+
+        <div class="sub-group-title">الوثائق الأساسية المطلوبة</div>
+        <div class="req-grid">${renderRows(docsFiltered)}</div>
+      `;
+
+      card.querySelectorAll("[data-req-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.reqId;
+          const val = btn.dataset.val;
+          if (state.checks[id] === val) delete state.checks[id];
+          else state.checks[id] = val;
+          saveState();
+          render();
+        });
+      });
+
+      return card;
+    }
+
+    /* 6- السجلات الأساسية مع حفظ المرفق ومؤشر الإنجاز */
+    function buildRecordsCard() {
+      const filtered = state.records.filter((r) => matchesQuery(`${r.code} ${r.title} ${r.owner} ${r.fileName || ""}`));
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٦. السجلات الأساسية</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("records")}
+            <span class="tag">${filtered.length} سجل</span>
+          </div>
+        </div>
+
+        <div class="school-form-grid" style="margin-bottom:8px;">
+          <div class="field-box">
+            <label class="field-label" for="inpNewRecTitle">إضافة سجل جديد</label>
+            <input id="inpNewRecTitle" class="field-input" type="text" placeholder="مسمى السجل الجديد..." />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpNewRecOwner">الجهة المسؤولة</label>
+            <input id="inpNewRecOwner" class="field-input" type="text" placeholder="مثال: وكيل الشؤون التعليمية" />
+          </div>
+        </div>
+        <div class="mini-actions" style="margin-bottom:8px;">
+          <button type="button" class="mini-btn primary" id="btnAddRecord">+ إضافة سجل</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>مسمى السجل</th>
+                <th>الجهة المسؤولة</th>
+                <th>المرفق المحفوظ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length
+                  ? filtered
+                      .map((r) => {
+                        const hasFile = !!(r.fileName || r.hasBlob);
+                        return `
+                          <tr>
+                            <td><span class="tag">${escapeAttr(r.code)}</span></td>
+                            <td>
+                              <strong>${escapeAttr(r.title)}</strong>
+                              ${hasFile ? `<div style="font-size:9.8px; color:var(--teal); font-weight:700;">مرفق محفوظ: ${escapeAttr(r.fileName || "ملف")}</div>` : ""}
+                            </td>
+                            <td>${escapeAttr(r.owner)}</td>
+                            <td>
+                              <div class="mini-actions">
+                                <button type="button" class="mini-btn" data-rec-attach="${r.id}">📎 إرفاق وحفظ ملف</button>
+                                ${
+                                  hasFile
+                                    ? `<button type="button" class="mini-btn open-link" data-rec-open="${r.id}">📂 فتح المرفق</button>`
+                                    : `<span class="tag">بدون مرفق</span>`
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join("")
+                  : `<tr><td colspan="4" class="empty-note">لا توجد سجلات مطابقة</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      card.querySelector("#btnAddRecord").addEventListener("click", () => {
+        const title = card.querySelector("#inpNewRecTitle").value.trim();
+        const owner = card.querySelector("#inpNewRecOwner").value.trim() || "إدارة المدرسة";
+        if (!title) {
+          showToast("أدخل مسمى السجل أولاً");
+          return;
+        }
+        state.records.push({
+          id: "rec_" + Date.now(),
+          code: "سجل-" + (state.records.length + 1),
+          title,
+          owner,
+          fileName: "",
+          hasBlob: false
+        });
+        saveState();
+        render();
+        showToast("تمت إضافة السجل");
+      });
+
+      card.querySelectorAll("[data-rec-attach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.records.find((x) => x.id === btn.dataset.recAttach);
+          if (!item) return;
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.accept = "*/*";
+          picker.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            await saveAttachmentBlob("rec_att_" + item.id, file);
+            item.fileName = file.name;
+            item.hasBlob = true;
+            saveState();
+            render();
+            showToast(`تم حفظ المرفق: ${file.name}`);
+          };
+          picker.click();
+        });
+      });
+
+      card.querySelectorAll("[data-rec-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = state.records.find((x) => x.id === btn.dataset.recOpen);
+          if (!item) return;
+          const url = await getAttachmentUrl("rec_att_" + item.id, "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      return card;
+    }
+
+    /* 7- مصفوفة الشواهد مع حفظ المرفق ومؤشر الإنجاز */
+    function buildEvidenceMatrixCard() {
+      const filtered = state.evidence.filter((e) => matchesQuery(`${e.code} ${e.title} ${e.domain} ${e.status} ${e.fileName || ""}`));
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٧. مصفوفة الشواهد (إرفاق وحفظ الشواهد)</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("evidence")}
+            <span class="tag">${filtered.length} شاهد</span>
+          </div>
+        </div>
+
+        <div class="school-form-grid" style="margin-bottom:8px;">
+          <div class="field-box">
+            <label class="field-label" for="inpEvTitle">إضافة شاهد جديد</label>
+            <input id="inpEvTitle" class="field-input" type="text" placeholder="مسمى الشاهد أو الدليل..." />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpEvDomain">المجال / الملف</label>
+            <input id="inpEvDomain" class="field-input" type="text" placeholder="مثال: التعليم والتعلم" />
+          </div>
+        </div>
+        <div class="mini-actions" style="margin-bottom:8px;">
+          <button type="button" class="mini-btn primary" id="btnAddEvidence">+ إضافة شاهد للمصفوفة</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الرمز</th>
+                <th>الشاهد</th>
+                <th>المجال</th>
+                <th>الحالة</th>
+                <th>المرفق المحفوظ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length
+                  ? filtered
+                      .map((ev) => {
+                        const hasFile = !!(ev.fileName || ev.hasBlob);
+                        return `
+                          <tr>
+                            <td><span class="tag">${escapeAttr(ev.code)}</span></td>
+                            <td>
+                              <strong>${escapeAttr(ev.title)}</strong>
+                              ${hasFile ? `<div style="font-size:9.8px; color:var(--teal); font-weight:700;">محفوظ: ${escapeAttr(ev.fileName || "ملف")}</div>` : ""}
+                            </td>
+                            <td>${escapeAttr(ev.domain)}</td>
+                            <td><span class="tag ok">${escapeAttr(ev.status)}</span></td>
+                            <td>
+                              <div class="mini-actions">
+                                <button type="button" class="mini-btn" data-ev-attach="${ev.id}">📎 إرفاق وحفظ شاهد</button>
+                                ${
+                                  hasFile
+                                    ? `<button type="button" class="mini-btn open-link" data-ev-open="${ev.id}">📂 فتح المشاهدة</button>`
+                                    : `<span class="tag">لم يُرفق شاهد</span>`
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join("")
+                  : `<tr><td colspan="5" class="empty-note">لا توجد شواهد مطابقة</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      card.querySelector("#btnAddEvidence").addEventListener("click", () => {
+        const title = card.querySelector("#inpEvTitle").value.trim();
+        const domain = card.querySelector("#inpEvDomain").value.trim() || "عام";
+        if (!title) {
+          showToast("أدخل مسمى الشاهد أولاً");
+          return;
+        }
+        state.evidence.push({
+          id: "ev_" + Date.now(),
+          code: "شاهد-" + (state.evidence.length + 1),
+          title,
+          domain,
+          status: "مضاف",
+          fileName: "",
+          hasBlob: false
+        });
+        saveState();
+        render();
+        showToast("تمت إضافة الشاهد إلى المصفوفة");
+      });
+
+      card.querySelectorAll("[data-ev-attach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.evidence.find((x) => x.id === btn.dataset.evAttach);
+          if (!item) return;
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.accept = "*/*";
+          picker.onchange = async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            await saveAttachmentBlob("ev_att_" + item.id, file);
+            item.fileName = file.name;
+            item.hasBlob = true;
+            item.status = "مرفق محفوظ";
+            saveState();
+            render();
+            showToast(`تم حفظ الشاهد: ${file.name}`);
+          };
+          picker.click();
+        });
+      });
+
+      card.querySelectorAll("[data-ev-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const item = state.evidence.find((x) => x.id === btn.dataset.evOpen);
+          if (!item) return;
+          const url = await getAttachmentUrl("ev_att_" + item.id, item.fileDataUrl || "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      return card;
+    }
+
+function buildEvalCardsSection() {
+      const s = EVAL_SUMMARY_DATA.selfEval;
+      const e = EVAL_SUMMARY_DATA.extEval;
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٨. التقويم الذاتي وتحليله — التقويم الخارجي وتحليله — خطة التحسين — القدرات والتحصيلي</h2>
+          <div class="mini-actions">${buildProgressBadgeHtml("eval_cards")}<span class="tag">${escapeAttr(state.school.ministryId)}</span></div>
+        </div>
+
+        <div class="kpi-grid-2">
+          <div class="domain-entry-box">
+            <div class="section-head">
+              <strong>التقويم الذاتي (${s.cycle})</strong>
+              <span class="tag ok">${s.perf} — ${s.level}</span>
+            </div>
+            <p class="welcome-banner-body"><strong>عدد الطلبة:</strong> ${s.students} | <strong>المؤشرات:</strong> ${s.indicators}</p>
+            <div class="sub-group-title">تحليل التقويم الذاتي</div>
+            <p class="welcome-banner-body">${s.analysis}</p>
+          </div>
+
+          <div class="domain-entry-box">
+            <div class="section-head">
+              <strong>التقويم الخارجي (${e.cycle})</strong>
+              <span class="tag">${e.perf} — ${e.level}</span>
+            </div>
+            <p class="welcome-banner-body"><strong>عدد الطلبة:</strong> ${e.students} | <strong>المؤشرات:</strong> ${e.indicators}</p>
+            <div class="sub-group-title">تحليل التقويم الخارجي</div>
+            <p class="welcome-banner-body">${e.analysis}</p>
+          </div>
+        </div>
+
+        <div class="domain-entry-box">
+          <div class="section-head">
+            <strong>خطة التحسين والأولويات</strong>
+            <span class="tag crit">6 جوانب حرجة</span>
+          </div>
+          <ul class="notes-list">
+            <li><strong>التقويم الذاتي:</strong> ${s.improvement}</li>
+            <li><strong>التقويم الخارجي:</strong> ${e.improvement}</li>
+            <li><strong>بطاقة القدرات والتحصيلي:</strong> التركيز على رفع متوسط التحصيلي العلمي (54) والقدرات العامة (56.3) والمؤشر الوطني والترتيب المئيني.</li>
+          </ul>
+        </div>
+
+        <div class="sub-group-title">بطاقة القدرات العامة والتحصيلي العلمي</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاختبار</th>
+                <th>المتوسط</th>
+                <th>المختبرون</th>
+                <th>الإدارة</th>
+                <th>المملكة</th>
+                <th>التغير</th>
+                <th>المؤشر الوطني</th>
+                <th>المئيني بالإدارة</th>
+                <th>متوسط فأعلى</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${EVAL_SUMMARY_DATA.aptitudeTahseeli
+                .map(
+                  (row) => `
+                  <tr>
+                    <td><strong>${row.exam}</strong></td>
+                    <td><strong>${row.avg}</strong></td>
+                    <td>${row.tested}</td>
+                    <td>${row.admin}</td>
+                    <td>${row.kingdom}</td>
+                    <td><span class="tag">${row.change}</span></td>
+                    <td>${row.national}</td>
+                    <td>${row.percentile}</td>
+                    <td>${row.aboveAvg}</td>
+                  </tr>
+                `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      return card;
+    }
+
+    /* 9 إلى 16 — المجالات وسجلاتها المكتوبة مع أزرار دائرية (إرفاق ملف - تم - لم يتم) */
+    const DOMAIN_WRITTEN_RECORDS = {
+      domain_admin: [
+        "سجل الخطة التشغيلية السنوية ومؤشرات متابعة تنفيذ البرامج والمبادرات.",
+        "سجل اللجان المدرسية ومحاضر الاجتماعات الدورية والتوصيات المتخذة.",
+        "سجل التكليفات الإدارية وتوزيع المهام والوصف الوظيفي لمنسوبي المدرسة.",
+        "سجل الشراكة المجتمعية ومجالس أولياء الأمور والتواصل الأسري."
+      ],
+      domain_teaching: [
+        "سجل خطط توزيع المقررات الدراسية وأهداف التعلم لأسبوع الزيارة والمقرر.",
+        "سجل الزيارات الصفية وتبادل الزيارات بين المعلمين والتغذية الراجعة.",
+        "سجل مجتمعات التعلم المهنية وملفات إنجاز المعلمين وأدوات التقويم التكويني.",
+        "سجل متابعة الواجبات والمهام الصفية والمنزلية وتوظيف التقنية والاستراتيجيات."
+      ],
+      domain_outcomes: [
+        "سجل نتائج التحصيل الدراسي والاختبارات الوطنية والخطط العلاجية والإثرائية.",
+        "سجل متابعة نتائج طلاب الثانوية في اختباري القدرات العامة والتحصيلي العلمي.",
+        "سجل الانضباط المدرسي وتعزيز السلوك الإيجابي والبرامج التوجيهية.",
+        "سجل التطور الشخصي والصحي والاجتماعي للطلاب وقياس رضا المستفيدين."
+      ],
+      domain_env: [
+        "سجل الأمن والسلامة المدرسية وخطط الإخلاء وتفقد وسائل السلامة.",
+        "سجل الصيانة الدورية والوقائية ومتابعة جاهزية الفصول والمرافق والمعامل.",
+        "سجل تهيئة البيئة المدرسية الجاذبة والآمنة وتوفير متطلبات فريق التقويم."
+      ],
+      activity: [
+        "سجل الخطة الأسبوعية والفصلية للنشاط الطلابي اللاصفي.",
+        "سجل البرامج والأنشطة والمسابقات الطلابية وتوثيق الشواهد والأعمال.",
+        "سجل حصة النشاط الصفي ومجالس الحوار والمجلس الطلابي."
+      ],
+      volunteering: [
+        "سجل الفرص التطوعية المعتمدة وساعات العمل التطوعي للطلاب.",
+        "سجل المبادرات التطوعية والشراكات المجتمعية الداعمة للتطوع."
+      ],
+      gifted: [
+        "سجل حصر واكتشاف الطلاب الموهوبين في مسارات الثانوية.",
+        "سجل البرامج الإثرائية والمسابقات العلمية والابتكار للطلاب الموهوبين."
+      ],
+      health_counselor: [
+        "سجل برامج التوعية الصحية والوقاية والسلامة الصحية بالمدرسة.",
+        "سجل متابعة الحالات الصحية والتقارير والتنسيق الصحي والأسري."
+      ]
+    };
+
+    function buildDomainsOnePageCard() {
+      const domainKeys = Object.keys(DOMAIN_CONFIGS);
+      const activeKey = state.activeDomainTab || domainKeys[0];
+      const existing = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+      const recChoices = existing.recChoices || {};
+      const writtenRecords = (DOMAIN_WRITTEN_RECORDS[activeKey] || [])
+        .map((txt, idx) => ({ txt, idx, key: `drec_${activeKey}_${idx}` }))
+        .filter((obj) => matchesQuery(obj.txt));
+      const filteredItems = (existing.items || []).filter((it) => matchesQuery(`${it.title} ${it.detail} ${it.fileName || ""}`));
+
+      const iconSvgs = {
+        domain_admin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+        domain_teaching: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+        domain_outcomes: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-6"/></svg>',
+        domain_env: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/></svg>',
+        activity: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+        volunteering: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+        gifted: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+        health_counselor: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v8M8 12h8"/></svg>'
+      };
+
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">٩-١٦. المجالات وسجلاتها المكتوبة في صفحة واحدة</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("domains_one_page")}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap:6px; margin-bottom:10px;">
+          ${domainKeys
+            .map((k) => {
+              const isSel = k === activeKey;
+              return `
+                <button type="button" data-dom-select="${k}" style="
+                  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+                  padding:8px 6px; border-radius:9px; cursor:pointer; text-align:center;
+                  border:1.5px solid ${isSel ? "var(--gold)" : "var(--border)"};
+                  background:${isSel ? "linear-gradient(135deg, var(--maroon-dark), var(--maroon))" : "#fcfaf5"};
+                  color:${isSel ? "#fff" : "var(--maroon-dark)"};
+                  font-size:10.2px; font-weight:800; line-height:1.25;
+                ">
+                  <span style="color:${isSel ? "#f9e2a4" : "var(--maroon)"};">${iconSvgs[k] || ""}</span>
+                  <span>${DOMAIN_CONFIGS[k].title}</span>
+                </button>
+              `;
+            })
+            .join("")}
+        </div>
+
+        <div class="domain-entry-box">
+          <div class="section-head">
+            <strong>${DOMAIN_CONFIGS[activeKey].title}</strong>
+            <span class="tag">${escapeAttr(DOMAIN_CONFIGS[activeKey].defaultScore)}</span>
+          </div>
+          <p class="welcome-banner-body" style="margin-bottom:6px;">${DOMAIN_CONFIGS[activeKey].desc}</p>
+
+          <div class="sub-group-title">السجلات المكتوبة للمجال</div>
+          <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">
+            ${
+              writtenRecords.length
+                ? writtenRecords
+                    .map((obj) => {
+                      const ch = recChoices[obj.key] || {};
+                      const st = ch.status || "";
+                      const hasRecFile = !!(ch.fileName || ch.hasBlob);
+                      return `
+                        <div class="req-row ${st === "done" ? "is-done" : st === "not-done" ? "is-not-done" : ""}" style="flex-wrap:wrap;">
+                          <div class="req-text">
+                            <strong>${escapeAttr(obj.txt)}</strong>
+                            ${hasRecFile ? `<div style="font-size:9.6px; color:var(--teal); font-weight:700;">مرفق: ${escapeAttr(ch.fileName || "ملف")}</div>` : ""}
+                          </div>
+                          <div class="circle-actions" style="flex-wrap:wrap;">
+                            <button type="button" class="round-choice-btn ${hasRecFile ? "active-file" : ""}" data-drec-attach="${obj.key}">📎 إرفاق ملف</button>
+                            <button type="button" class="round-choice-btn ${st === "done" ? "active-done" : ""}" data-drec-status="${obj.key}" data-val="done">تم</button>
+                            <button type="button" class="round-choice-btn ${st === "not-done" ? "active-not-done" : ""}" data-drec-status="${obj.key}" data-val="not-done">لم يتم</button>
+                            ${
+                              hasRecFile
+                                ? `<button type="button" class="mini-btn open-link" data-drec-open="${obj.key}">فتح</button>
+                                   <button type="button" class="mini-btn danger" data-drec-del="${obj.key}">حذف المرفق</button>`
+                                : ""
+                            }
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join("")
+                : `<div class="empty-note">لا توجد سجلات مطابقة للبحث</div>`
+            }
+          </div>
+
+          <div class="field-box" style="margin-bottom:6px;">
+            <label class="field-label" for="domOneNote">ملخص / ملاحظات القسم</label>
+            <textarea id="domOneNote" class="field-textarea" placeholder="اكتب ملخص القسم أو الشواهد المعتمدة...">${escapeAttr(existing.note)}</textarea>
+          </div>
+
+          <div class="mini-actions" style="margin-bottom:6px;">
+            <button type="button" class="mini-btn primary" id="btnSaveDomOne">💾 حفظ الملاحظات</button>
+            <button type="button" class="mini-btn" id="btnAttachDomFile">📁 إرفاق وحفظ ملف</button>
+            ${
+              existing.fileName || existing.hasBlob
+                ? `<button type="button" class="mini-btn open-link" id="btnOpenDomFile">📂 فتح المرفق (${escapeAttr(existing.fileName || "ملف")})</button>
+                   <button type="button" class="mini-btn danger" id="btnDelDomFile">🗑️ حذف المرفق</button>`
+                : ""
+            }
+          </div>
+        </div>
+
+        <div class="sub-group-title">إضافة عنصر / ملف / صورة ضمن (${DOMAIN_CONFIGS[activeKey].title})</div>
+        <div class="school-form-grid" style="margin-bottom:6px;">
+          <div class="field-box">
+            <label class="field-label" for="domOneItemTitle">عنوان العنصر / الشاهد</label>
+            <input id="domOneItemTitle" class="field-input" type="text" placeholder="مثال: شاهد / خطة / صورة..." />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="domOneItemDetail">وصف أو ملاحظة</label>
+            <input id="domOneItemDetail" class="field-input" type="text" placeholder="تفاصيل مختصرة..." />
+          </div>
+        </div>
+        <div class="mini-actions" style="margin-bottom:8px;">
+          <button type="button" class="mini-btn primary" id="btnAddDomOneItem">+ إضافة للقسم</button>
+          <button type="button" class="mini-btn" id="btnAddDomOneItemWithFile">+ إضافة مع حفظ ملف / صورة</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>العنصر</th>
+                <th>التفاصيل</th>
+                <th>المرفق</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filteredItems.length
+                  ? filteredItems
+                      .map((it, idx) => {
+                        const hasF = !!(it.fileName || it.hasBlob);
+                        return `
+                          <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${escapeAttr(it.title)}</strong></td>
+                            <td>${escapeAttr(it.detail || "—")}</td>
+                            <td>
+                              <div class="mini-actions">
+                                ${hasF ? `<button type="button" class="mini-btn open-link" data-dom-item-open="${idx}">📎 ${escapeAttr(it.fileName || "ملف")}</button>` : `<span class="tag">—</span>`}
+                              </div>
+                            </td>
+                          </tr>
+                        `;
+                      })
+                      .join("")
+                  : `<tr><td colspan="4" class="empty-note">لا توجد عناصر مضافة في هذا المجال بعد</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      card.querySelectorAll("[data-dom-select]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeDomainTab = btn.dataset.domSelect;
+          render();
+        });
+      });
+
+      card.querySelectorAll("[data-drec-status]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rKey = btn.dataset.drecStatus;
+          const val = btn.dataset.val;
+          const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+          const nextChoices = { ...(curr.recChoices || {}) };
+          const prevObj = nextChoices[rKey] || {};
+          nextChoices[rKey] = { ...prevObj, status: prevObj.status === val ? "" : val };
+          state.domainEntries[activeKey] = { ...curr, recChoices: nextChoices };
+          saveState();
+          render();
+        });
+      });
+
+      card.querySelectorAll("[data-drec-attach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rKey = btn.dataset.drecAttach;
+          const inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "*/*";
+          inp.onchange = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            await saveAttachmentBlob("drec_att_" + rKey, f);
+            const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+            const nextChoices = { ...(curr.recChoices || {}) };
+            nextChoices[rKey] = { ...(nextChoices[rKey] || {}), fileName: f.name, hasBlob: true, status: "done" };
+            state.domainEntries[activeKey] = { ...curr, recChoices: nextChoices };
+            saveState();
+            render();
+            showToast(`تم إرفاق وحفظ: ${f.name}`);
+          };
+          inp.click();
+        });
+      });
+
+      card.querySelectorAll("[data-drec-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const rKey = btn.dataset.drecOpen;
+          const url = await getAttachmentUrl("drec_att_" + rKey, "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      card.querySelectorAll("[data-drec-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rKey = btn.dataset.drecDel;
+          const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+          const nextChoices = { ...(curr.recChoices || {}) };
+          nextChoices[rKey] = { ...(nextChoices[rKey] || {}), fileName: "", hasBlob: false };
+          state.domainEntries[activeKey] = { ...curr, recChoices: nextChoices };
+          saveState();
+          render();
+          showToast("تم حذف المرفق");
+        });
+      });
+
+      card.querySelector("#btnSaveDomOne").addEventListener("click", () => {
+        const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+        state.domainEntries[activeKey] = {
+          ...curr,
+          note: card.querySelector("#domOneNote").value.trim()
+        };
+        saveState();
+        render();
+        showToast("تم حفظ بيانات المجال");
+      });
+
+      card.querySelector("#btnAttachDomFile").addEventListener("click", () => {
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "*/*";
+        inp.onchange = async (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          await saveAttachmentBlob("dom_att_" + activeKey, f);
+          const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+          state.domainEntries[activeKey] = {
+            ...curr,
+            note: card.querySelector("#domOneNote").value.trim(),
+            fileName: f.name,
+            hasBlob: true
+          };
+          saveState();
+          render();
+          showToast(`تم حفظ الملف: ${f.name}`);
+        };
+        inp.click();
+      });
+
+      const openDomBtn = card.querySelector("#btnOpenDomFile");
+      if (openDomBtn) {
+        openDomBtn.addEventListener("click", async () => {
+          const url = await getAttachmentUrl("dom_att_" + activeKey, existing.fileDataUrl || "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      }
+
+      const delDomBtn = card.querySelector("#btnDelDomFile");
+      if (delDomBtn) {
+        delDomBtn.addEventListener("click", () => {
+          const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+          state.domainEntries[activeKey] = { ...curr, fileName: "", hasBlob: false };
+          saveState();
+          render();
+          showToast("تم حذف مرفق المجال");
+        });
+      }
+
+      async function pushDomainItem(fileObj) {
+        const title = card.querySelector("#domOneItemTitle").value.trim();
+        const detail = card.querySelector("#domOneItemDetail").value.trim();
+        if (!title) {
+          showToast("أدخل عنوان العنصر أولاً");
+          return;
+        }
+        const curr = state.domainEntries[activeKey] || { note: "", fileName: "", hasBlob: false, items: [], recChoices: {} };
+        const idx = (curr.items || []).length;
+        const attId = `dom_item_${activeKey}_${Date.now()}_${idx}`;
+        if (fileObj && fileObj.rawFile) {
+          await saveAttachmentBlob(attId, fileObj.rawFile);
+        }
+        const newEntry = {
+          title,
+          detail,
+          attId: fileObj ? attId : "",
+          fileName: fileObj ? fileObj.fileName : "",
+          hasBlob: !!(fileObj && fileObj.rawFile)
+        };
+        curr.items = [...(curr.items || []), newEntry];
+        state.domainEntries[activeKey] = curr;
+        saveState();
+        render();
+        showToast("تمت إضافة العنصر إلى المجال");
+      }
+
+      card.querySelector("#btnAddDomOneItem").addEventListener("click", () => pushDomainItem(null));
+      card.querySelector("#btnAddDomOneItemWithFile").addEventListener("click", () => {
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "*/*";
+        inp.onchange = (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          pushDomainItem({ rawFile: f, fileName: f.name });
+        };
+        inp.click();
+      });
+
+      card.querySelectorAll("[data-dom-item-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.domItemOpen);
+          const item = (state.domainEntries[activeKey]?.items || [])[idx];
+          if (!item) return;
+          const url = await getAttachmentUrl(item.attId || "", item.fileDataUrl || "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      return card;
+    }
+
+    /* تكملة وإضافة ما يناسب لثانوية أسبطر */
+    function buildAsbtarExtrasCard() {
+      const filtered = ASBTAR_EXTRAS.filter((x) => matchesQuery(x));
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">١٧. إضافات ومبادرات مناسبة لثانوية أسبطر (نظام المسارات)</h2>
+          <div class="mini-actions">${buildProgressBadgeHtml("asbtar_extras")}<span class="tag">${escapeAttr(state.school.name)}</span></div>
+        </div>
+        <ul class="notes-list">
+          ${
+            filtered.length
+              ? filtered.map((line) => `<li>${escapeAttr(line)}</li>`).join("")
+              : `<li class="empty-note">لا توجد عناصر مطابقة</li>`
+          }
+        </ul>
+      `;
+      return card;
+    }
+
+    /* الوثائق التي تدعم أداء المدرسة وتُقدّم لفريق التقويم الخارجي (حسب الترتيب المحدد) */
+    const SUPPORTING_RECORD_GROUPS = [
+      {
+        groupTitle: "📌 سجلات الإدارة المدرسية مجتمعة (مدير ووكلاء)",
+        items: [
+          "سجل التقويم الذاتي - عمليات ما قبل التقويم الخارجي",
+          "سجل الخطة التنفيذية للمدير - للوكلاء حسب الدليل التنظيمي",
+          "سجل التكليفات",
+          "سجل اللجان المدرسية ومحاضر الاجتماعات",
+          "سجل الخطة التشغيلية ومؤشر متابعة تنفيذ برامج",
+          "سجل التحفيز والتكريم لمنسوبي المدرسة",
+          "سجل النمو المهني للمعلمين والإداريين",
+          "سجل خطة وبرامج التطوير المهني في المدرسة",
+          "سجل ملفات إنجاز المعلمين (عينات)",
+          "سجل خطط توزيع المنهج",
+          "سجل لجنة التحصيل الدراسي \"مشترك مع الموجه والمعلم\"",
+          "سجل الانضباط المدرسي \"مشترك مع الموجه الطلابي\"",
+          "سجل استطلاع الرأي والاستبانات",
+          "سجل الزيارات الصفية - الجدول المدرسي",
+          "سجل نتائج الاختبارات الوطنية والخطة الإجرائية وخطة التحسين",
+          "سجل المخالفات السلوكية",
+          "سجل الأنشطة الصفية للمتعلمين (عينات)",
+          "سجل التواصل مع أولياء الأمور",
+          "سجل الوصف الوظيفي",
+          "سجل مجتمعات التعلم المهنية \"مشترك مع المعلم\"",
+          "ملف لجنة الأمن والسلامة - الإخلاء - الصيانة",
+          "سجل الموجه الصحي - حسب المُكلّف به",
+          "مبادرات وابتكارات \"تقدم عند توفرها\""
+        ]
+      },
+      {
+        groupTitle: "📌 سجلات الموجه الطلابي",
+        items: [
+          "سجل التوجيه الطلابي - لجان، برامج، خطط ...",
+          "سجل التحفيز والتكريم الطلابي",
+          "سجل التوقيع على قواعد السلوك والمواظبة",
+          "سجل تعزيز السلوك الإيجابي",
+          "سجل مجالس أولياء الأمور - توثيق العلاقة بين المدرسة والأسرة",
+          "سجل البرامج والأنشطة - تقارير الأعمال والإنجاز",
+          "نسبة الملتزمين بقواعد السلوك",
+          "سجل استطلاع وقياس رضا المستفيد \"مشترك مع الإدارة المدرسية\"",
+          "سجل المجلس الطلابي",
+          "صورة الخطة الفصلية برامج أنشطة فعاليات \"مشترك مع رائد النشاط\"",
+          "مبادرات وابتكارات \"تقدم عند توفرها\""
+        ]
+      },
+      {
+        groupTitle: "سجلات رائد النشاط",
+        items: [
+          "سجل خطة النشاط الطلابي",
+          "سجل الأنشطة والبرامج والمسابقات - شواهد أعمال",
+          "سجل النشاط الصفي \"حصة النشاط للمعلم\"",
+          "سجل مجالس الحوار الطلابي \"مشترك مع الموجه الطلابي\"",
+          "سجل استطلاع وقياس رضا المستفيد \"مشترك مع الإدارة المدرسية\"",
+          "سجل العمل التطوعي",
+          "سجل الشراكة المجتمعية \"مشترك مع الإدارة المدرسية\"",
+          "صورة الخطة الفصلية برامج أنشطة فعاليات \"مشترك مع الموجه\"",
+          "مبادرات وابتكارات \"تقدم عند توفرها\""
+        ]
+      },
+      {
+        groupTitle: "سجلات المعلم",
+        items: [
+          "سجل تحليل النتائج والخطط العلاجية \"مشترك\"",
+          "تحضير الدروس \"نماذج متنوعة\" وخطة التعلّم الأسبوعية",
+          "تطبيق متنوّع لأدوات التقويم التكويني",
+          "سجل متابعة الواجبات والمهام \"نماذج من أوارق الطلاب\"",
+          "نماذج من أوراق عمل وأنشطة صفية",
+          "ملف إنجاز المعلم",
+          "شواهد توظيف استراتيجيات التدريس",
+          "شواهد توظيف التقنية في التعليم",
+          "نماذج من أعمال الطلاب \"عينات متنوعة\"",
+          "خطط الدعم للمتعثرين دراسياً يشمل قياس قبلي وبعدي",
+          "برامج إثرائية للطلاب المتفوقين",
+          "نتائج قياس رضا الطلاب عن المادة \"مشترك\"",
+          "خطة إدارة الصف",
+          "سجل التطوير المهني للمعلم \"مشترك\"",
+          "المشاركة في اللجان المدرسية \"مشترك\"",
+          "التواصل الأسري \"مشترك\"",
+          "مبادرات وابتكارات \"تقدم عند توفرها\""
+        ]
+      }
+    ];
+
+    function ensureSupportingState() {
+      if (!state.supportingData || typeof state.supportingData !== "object") {
+        state.supportingData = { customNames: {}, extraItems: {}, attachments: {} };
+      }
+      state.supportingData.customNames = state.supportingData.customNames || {};
+      state.supportingData.extraItems = state.supportingData.extraItems || {};
+      state.supportingData.attachments = state.supportingData.attachments || {};
+    }
+
+    function buildSupportingRecordsCard() {
+      ensureSupportingState();
+      const card = document.createElement("section");
+      card.className = "section-card";
+
+      const groupsHtml = SUPPORTING_RECORD_GROUPS.map((grp, gIdx) => {
+        const baseRows = grp.items.map((defaultLabel, rIdx) => {
+          const key = `sup_${gIdx}_${rIdx}`;
+          const label = state.supportingData.customNames[key] || defaultLabel;
+          return { key, label, defaultLabel, num: rIdx + 1, isExtra: false };
+        });
+
+        const extras = (state.supportingData.extraItems[gIdx] || []).map((ex, eIdx) => ({
+          key: `sup_ex_${gIdx}_${eIdx}`,
+          label: ex.label,
+          defaultLabel: ex.label,
+          num: baseRows.length + eIdx + 1,
+          isExtra: true,
+          eIdx
+        }));
+
+        const allRows = [...baseRows, ...extras].filter((item) =>
+          matchesQuery(`${grp.groupTitle} ${item.label} ${item.defaultLabel}`)
+        );
+
+        return `
+          <div class="sub-group-title">${escapeAttr(grp.groupTitle)}</div>
+          <div class="school-form-grid" style="margin-bottom:6px;">
+            <div class="field-box" style="grid-column: 1 / -1;">
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <input type="text" class="field-input" style="flex:1; min-width:180px;" data-sup-add-input="${gIdx}" placeholder="إضافة وثيقة جديدة ضمن (${escapeAttr(grp.groupTitle)})..." />
+                <button type="button" class="mini-btn primary" data-sup-add-btn="${gIdx}">+ إضافة وثيقة</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:42px;">م</th>
+                  <th>اسم الوثيقة / السجل</th>
+                  <th style="width:270px;">تعديل الاسم والرابط والمرفق</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${
+                  allRows.length
+                    ? allRows
+                        .map((item) => {
+                          const entry = state.supportingData.attachments[item.key] || { link: "", fileName: "", fileDataUrl: "" };
+                          const safeUrl = normalizeUrl(entry.link);
+                          const hasF = !!(entry.fileDataUrl && entry.fileName);
+                          return `
+                            <tr>
+                              <td>${item.num}</td>
+                              <td>
+                                <strong>${escapeAttr(item.label)}</strong>
+                                ${
+                                  state.supportingData.customNames[item.key] && state.supportingData.customNames[item.key] !== item.defaultLabel
+                                    ? `<div style="font-size:9.5px; color:var(--muted);">الاسم الأصلي: ${escapeAttr(item.defaultLabel)}</div>`
+                                    : ""
+                                }
+                              </td>
+                              <td>
+                                <div class="mini-actions">
+                                  <button type="button" class="mini-btn" data-sup-rename="${item.key}" data-sup-gidx="${gIdx}" data-sup-eidx="${item.isExtra ? item.eIdx : ""}" data-sup-default="${escapeAttr(item.label)}">✏️ تعديل الاسم</button>
+                                  
+                                  <button type="button" class="mini-btn" data-sup-file="${item.key}">📎 ملف / صورة</button>
+                                  ${safeUrl ? `<a class="mini-btn open-link" href="${escapeAttr(safeUrl)}" target="_blank" rel="noopener">فتح</a>` : ""}
+                                  ${hasF || entry.hasBlob ? `<button type="button" class="mini-btn open-link" data-sup-open="${item.key}">فتح المرفق</button>` : ""}
+                                  ${
+                                    item.isExtra
+                                      ? `<button type="button" class="mini-btn danger" data-sup-del-extra="${gIdx}" data-sup-del-eidx="${item.eIdx}">حذف</button>`
+                                      : ""
+                                  }
+                                </div>
+                              </td>
+                            </tr>
+                          `;
+                        })
+                        .join("")
+                    : `<tr><td colspan="3" class="empty-note">لا توجد وثائق مطابقة للبحث</td></tr>`
+                }
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">الوثائق التي تدعم أداء المدرسة، وتُقدّم لفريق التقويم الخارجي</h2>
+          ${buildProgressBadgeHtml("supporting_records")}
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" id="btnResetSupportingNames">استعادة الأسماء الأصلية</button>
+            <a href="https://drive.google.com/drive/folders/1i5ncK1-dQY8LNfXCbJWdXwhl_mM7opCA" target="_blank" rel="noopener" class="mini-btn open-link">☁️ سحابة المعلومات الشاملة</a>
+          </div>
+        </div>
+        ${groupsHtml}
+      `;
+
+      card.querySelectorAll("[data-sup-add-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gIdx = Number(btn.dataset.supAddBtn);
+          const inp = card.querySelector(`[data-sup-add-input="${gIdx}"]`);
+          const val = inp ? inp.value.trim() : "";
+          if (!val) {
+            showToast("أدخل اسم الوثيقة أولاً");
+            return;
+          }
+          state.supportingData.extraItems[gIdx] = state.supportingData.extraItems[gIdx] || [];
+          state.supportingData.extraItems[gIdx].push({ label: val });
+          saveState();
+          render();
+          showToast("تمت إضافة الوثيقة بنجاح");
+        });
+      });
+
+      card.querySelectorAll("[data-sup-rename]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.supRename;
+          const isExtra = btn.dataset.supEidx !== "";
+          const gIdx = Number(btn.dataset.supGidx);
+          const eIdx = Number(btn.dataset.supEidx);
+          const currentName = btn.dataset.supDefault || "";
+          const updated = window.prompt("أدخل الاسم الجديد للوثيقة:", currentName);
+          if (updated === null) return;
+          const trimmed = updated.trim();
+          if (!trimmed) {
+            showToast("لا يمكن أن يكون اسم الوثيقة فارغاً");
+            return;
+          }
+          if (isExtra && state.supportingData.extraItems[gIdx] && state.supportingData.extraItems[gIdx][eIdx]) {
+            state.supportingData.extraItems[gIdx][eIdx].label = trimmed;
+          } else {
+            state.supportingData.customNames[k] = trimmed;
+          }
+          saveState();
+          render();
+          showToast("تم تحديث اسم الوثيقة");
+        });
+      });
+
+      card.querySelectorAll("[data-sup-del-extra]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gIdx = Number(btn.dataset.supDelExtra);
+          const eIdx = Number(btn.dataset.supDelEidx);
+          if (Array.isArray(state.supportingData.extraItems[gIdx])) {
+            state.supportingData.extraItems[gIdx].splice(eIdx, 1);
+            saveState();
+            render();
+            showToast("تم حذف الوثيقة المضافة");
+          }
+        });
+      });
+
+      card.querySelectorAll("[data-sup-link]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.supLink;
+          const curr = state.supportingData.attachments[k] || { link: "", fileName: "", fileDataUrl: "" };
+          const updated = promptForLink(curr.link, "رابط الوثيقة / الشاهد");
+          if (updated !== null) {
+            state.supportingData.attachments[k] = { ...curr, link: updated };
+            saveState();
+            render();
+            showToast(updated ? "تم حفظ الرابط" : "تم مسح الرابط");
+          }
+        });
+      });
+
+      card.querySelectorAll("[data-sup-file]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.supFile;
+          const curr = state.supportingData.attachments[k] || { fileName: "", hasBlob: false };
+          const inp = document.createElement("input");
+          inp.type = "file";
+          inp.accept = "*/*";
+          inp.onchange = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            await saveAttachmentBlob("sup_att_" + k, f);
+            state.supportingData.attachments[k] = { ...curr, fileName: f.name, hasBlob: true };
+            saveState();
+            render();
+            showToast(`تم حفظ المرفق: ${f.name}`);
+          };
+          inp.click();
+        });
+      });
+
+      card.querySelectorAll("[data-sup-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const k = btn.dataset.supOpen;
+          const entry = state.supportingData.attachments[k] || {};
+          const url = await getAttachmentUrl("sup_att_" + k, entry.fileDataUrl || "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      const resetBtn = card.querySelector("#btnResetSupportingNames");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          state.supportingData.customNames = {};
+          saveState();
+          render();
+          showToast("تمت استعادة الأسماء الأصلية للوثائق");
+        });
+      }
+
+      return card;
+    }
+
+    /* الخاتمة + بطاقة بيانات المدرسة (تظهر مرة واحدة في الخاتمة أو عند فتحها، دون تكرار مزعج في كل صفحة) */
+    function buildConclusionCard() {
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">١٨. الخاتمة وبيانات المدرسة</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("conclusion")}
+            <button type="button" class="mini-btn primary" id="btnSaveSchoolFinal">حفظ بيانات المدرسة</button>
+          </div>
+        </div>
+
+        <p class="welcome-banner-body" style="margin-bottom:8px;">
+          ختاماً، يمثّل هذا الملف ثمرة عمل تعاوني وجهد منسق لخدمة طلاب <strong>${escapeAttr(state.school.name)}</strong> وتعزيز جودة المخرجات التعليمية والتقويم المدرسي، سائلين الله التوفيق والسداد للجميع.
+        </p>
+
+        <div class="school-form-grid">
+          <div class="field-box">
+            <label class="field-label" for="inpSchoolName">اسم المدرسة</label>
+            <input id="inpSchoolName" class="field-input" type="text" value="${escapeAttr(state.school.name)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpMinistryId">الرقم الوزاري</label>
+            <input id="inpMinistryId" class="field-input" type="text" value="${escapeAttr(state.school.ministryId)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpPrincipalName">مدير المدرسة</label>
+            <input id="inpPrincipalName" class="field-input" type="text" value="${escapeAttr(state.school.principal)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpStudentsCount">عدد الطلاب</label>
+            <input id="inpStudentsCount" class="field-input" type="text" value="${escapeAttr(state.school.studentsCount)}" />
+          </div>
+        </div>
+
+        ${
+          state.pdfMeta
+            ? `<div class="alert-strip" style="margin-top:8px; margin-bottom:0;">
+                 <span><strong>ملف PDF المرفق:</strong> ${escapeAttr(state.pdfMeta.name)} (${state.pdfMeta.sizeKb} KB)</span>
+                 ${state.pdfUrl ? `<a class="mini-btn open-link" href="${state.pdfUrl}" target="_blank" rel="noopener">فتح PDF</a>` : ""}
+               </div>`
+            : ""
+        }
+      `;
+
+      card.querySelector("#btnSaveSchoolFinal").addEventListener("click", () => {
+        state.school.name = card.querySelector("#inpSchoolName").value.trim() || SCHOOL_DEFAULTS.name;
+        state.school.ministryId = card.querySelector("#inpMinistryId").value.trim() || SCHOOL_DEFAULTS.ministryId;
+        state.school.principal = card.querySelector("#inpPrincipalName").value.trim() || SCHOOL_DEFAULTS.principal;
+        state.school.studentsCount = card.querySelector("#inpStudentsCount").value.trim();
+        saveState();
+        render();
+        showToast("تم حفظ بيانات المدرسة");
+      });
+
+      return card;
+    }
+
+    function ensureCustomTenSlots() {
+      if (!Array.isArray(state.customSlots) || state.customSlots.length !== 10) {
+        state.customSlots = Array.from({ length: 10 }, () => ({ title: "", fileName: "", fileDataUrl: "" }));
+      }
+    }
+
+    function buildCustomTenSlotsCard() {
+      ensureCustomTenSlots();
+      const card = document.createElement("section");
+      card.className = "section-card";
+      card.id = "customTenSlotsSection";
+
+      const rowsHtml = state.customSlots
+        .map((slot, idx) => {
+          const hasFile = !!(slot.fileName || slot.hasBlob);
+          return `
+            <div class="req-row" style="gap:6px; align-items:center;">
+              <span class="tag">${idx + 1}</span>
+              <input
+                type="text"
+                class="field-input"
+                style="flex:1; min-width:140px;"
+                data-slot-input="${idx}"
+                value="${escapeAttr(slot.title || "")}"
+                placeholder="خانة مفرغة (${idx + 1}) — اكتب العنوان أو الوصف..."
+              />
+              <div class="mini-actions">
+                <button type="button" class="mini-btn" data-slot-attach="${idx}" title="إرفاق وحفظ ملف أو صورة">📎 إرفاق</button>
+                ${
+                  hasFile
+                    ? `<button type="button" class="mini-btn open-link" data-slot-open="${idx}">📄 ${escapeAttr(slot.fileName || "مرفق")}</button>
+                       <button type="button" class="mini-btn danger" data-slot-del="${idx}" title="حذف الملف المرفق">🗑️ حذف المرفق</button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">١٩. خانات إضافية مفرغة ومرفقات داعمة (١٠ خانات — قبل الخاتمة)</h2>
+          <div class="mini-actions">
+            ${buildProgressBadgeHtml("custom_slots")}
+            <button type="button" class="mini-btn primary" id="btnSaveCustomTenSlots">💾 حفظ الخانات العشر</button>
+          </div>
+        </div>
+        <div class="req-grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));">
+          ${rowsHtml}
+        </div>
+      `;
+
+      card.querySelectorAll("[data-slot-attach]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.slotAttach);
+          const inp = card.querySelector(`[data-slot-input="${idx}"]`);
+          const currentTitle = inp ? inp.value.trim() : (state.customSlots[idx]?.title || "");
+          const picker = document.createElement("input");
+          picker.type = "file";
+          picker.accept = "*/*";
+          picker.onchange = async (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            await saveAttachmentBlob("custom_slot_" + idx, f);
+            state.customSlots[idx] = {
+              title: currentTitle,
+              fileName: f.name,
+              hasBlob: true
+            };
+            saveState();
+            render();
+            showToast(`تم حفظ المرفق في الخانة ${idx + 1}`);
+          };
+          picker.click();
+        });
+      });
+
+      card.querySelectorAll("[data-slot-open]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.slotOpen);
+          const slot = state.customSlots[idx];
+          if (!slot) return;
+          const url = await getAttachmentUrl("custom_slot_" + idx, slot.fileDataUrl || "");
+          if (url) window.open(url, "_blank", "noopener");
+          else showToast("الملف غير متوفر على هذا الجهاز");
+        });
+      });
+
+      card.querySelectorAll("[data-slot-del]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.slotDel);
+          const prev = state.customSlots[idx] || { title: "" };
+          state.customSlots[idx] = {
+            title: prev.title || "",
+            fileName: "",
+            fileDataUrl: "",
+            hasBlob: false
+          };
+          saveState();
+          render();
+          showToast(`تم حذف المرفق من الخانة ${idx + 1}`);
+        });
+      });
+
+      card.querySelector("#btnSaveCustomTenSlots").addEventListener("click", () => {
+        card.querySelectorAll("[data-slot-input]").forEach((inp) => {
+          const idx = Number(inp.dataset.slotInput);
+          const prev = state.customSlots[idx] || { title: "", fileName: "", hasBlob: false };
+          state.customSlots[idx] = {
+            ...prev,
+            title: inp.value.trim()
+          };
+        });
+        saveState();
+        render();
+        showToast("تم حفظ الخانات العشر والمرفقات بنجاح");
+      });
+
+      return card;
+    }
+
+    function render() {
+      const vp = document.getElementById("contentViewport");
+      vp.innerHTML = "";
+
+      const v = state.view;
+      if (v === "intro_steps") {
+        vp.appendChild(buildIntroStepsCard());
+      } else if (v === "contacts") {
+        vp.appendChild(buildContactsCard());
+      } else if (v === "requirements") {
+        vp.appendChild(buildRequirementsCard());
+      } else if (v === "records") {
+        vp.appendChild(buildRecordsCard());
+      } else if (v === "evidence") {
+        vp.appendChild(buildEvidenceMatrixCard());
+      } else if (v === "eval_cards") {
+        vp.appendChild(buildEvalCardsSection());
+      } else if (v === "domains_one_page" || DOMAIN_CONFIGS[v]) {
+        if (DOMAIN_CONFIGS[v]) state.activeDomainTab = v;
+        vp.appendChild(buildDomainsOnePageCard());
+      } else if (v === "supporting_records") {
+        vp.appendChild(buildSupportingRecordsCard());
+      } else if (v === "asbtar_extras") {
+        vp.appendChild(buildAsbtarExtrasCard());
+      } else if (v === "custom_slots") {
+        vp.appendChild(buildCustomTenSlotsCard());
+      } else if (v === "conclusion") {
+        if (!vp.querySelector("#customTenSlotsSection")) {
+          vp.appendChild(buildCustomTenSlotsCard());
+        }
+        vp.appendChild(buildConclusionCard());
+      } else if (v === "all") {
+        vp.appendChild(buildIntroStepsCard());
+        vp.appendChild(buildContactsCard());
+        vp.appendChild(buildRequirementsCard());
+        vp.appendChild(buildRecordsCard());
+        vp.appendChild(buildEvidenceMatrixCard());
+        vp.appendChild(buildEvalCardsSection());
+        vp.appendChild(buildDomainsOnePageCard());
+        vp.appendChild(buildSupportingRecordsCard());
+        vp.appendChild(buildAsbtarExtrasCard());
+        if (!vp.querySelector("#customTenSlotsSection")) {
+          vp.appendChild(buildCustomTenSlotsCard());
+        }
+        vp.appendChild(buildConclusionCard());
+      }
+    }
+
+    function syncActiveDrawer() {
+      document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+    }
+
+    function selectView(viewName) {
+      state.view = viewName;
+      syncActiveDrawer();
+      render();
+      document.getElementById("contentViewport").scrollTop = 0;
+      closeDrawer();
+    }
+
+    document.getElementById("btnOpenDrawer").addEventListener("click", openDrawer);
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    document.getElementById("btnEnterApp").addEventListener("click", () => {
+      document.getElementById("coverScreen").classList.add("hidden");
+    });
+
+    document.getElementById("btnOpenCover").addEventListener("click", () => {
+      closeDrawer();
+      document.getElementById("coverScreen").classList.remove("hidden");
+    });
+
+    document.querySelectorAll("[data-cover-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("coverScreen").classList.add("hidden");
+        selectView(btn.dataset.coverNav);
+      });
+    });
+
+    document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => selectView(btn.dataset.view));
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    const excelInput = document.getElementById("fileSurveyExcel");
+    document.getElementById("drawerBtnSurveyExcel").addEventListener("click", () => {
+      closeDrawer();
+      excelInput.click();
+    });
+    excelInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleSurveyExcel(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    const pdfInput = document.getElementById("fileSchedulePdf");
+    document.getElementById("drawerBtnSchedulePdf").addEventListener("click", () => {
+      closeDrawer();
+      pdfInput.click();
+    });
+    pdfInput.addEventListener("change", async (e) => {
+      if (e.target.files && e.target.files[0]) {
+        await handlePdfUpload(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    
+    const exportJsonBtn = document.getElementById("drawerBtnExportJson");
+    const importJsonBtn = document.getElementById("drawerBtnImportJson");
+    const importJsonInput = document.getElementById("fileImportJson");
+
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener("click", () => {
+        closeDrawer();
+        const payload = localStorage.getItem(STORAGE_KEY) || "{}";
+        const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "asbtar-readiness-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("تم تنزيل النسخة الاحتياطية JSON");
+      });
+    }
+
+    if (importJsonBtn && importJsonInput) {
+      importJsonBtn.addEventListener("click", () => {
+        closeDrawer();
+        importJsonInput.click();
+      });
+      importJsonInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(String(ev.target.result || "{}"));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        
+    const coverExcelBtn = document.getElementById("coverBtnExcelTemplate");
+    if (coverExcelBtn) {
+      coverExcelBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        downloadEmbeddedSurveyExcel();
+      });
+    }
+
+    loadState();
+            render();
+            showToast("تمت استعادة النسخة الاحتياطية بنجاح");
+          } catch (err) {
+            showToast("ملف النسخة الاحتياطية غير صالح");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+        e.target.value = "";
+      });
+    }
+
+    loadState();
+    render();
+    if (state.pdfMeta) loadPdfFromDb();
+  </script>
+</body>
+</html>
