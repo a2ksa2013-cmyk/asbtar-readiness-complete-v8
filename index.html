@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تهيئة أسبطر — ثانوية أسبطر مسارات</title>
+  <meta name="theme-color" content="#0f2c59" />
+  <meta name="description" content="تطبيق تهيئة أسبطر لطلاب وطالبات ثانوية أسبطر - نظام المسارات، التدريب على القدرات والتحصيلي، ودليل الجاهزية." />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <img src="./icon-192.svg" alt="شعار تهيئة أسبطر" />
+        <div class="brand-text">
+          <h1>تهيئة أسبطر — ثانوية أسبطر مسارات</h1>
+          <p>بوابتك الذكية للتهيئة الأكاديمية، المسارات الثانوية، والاختبارات الوطنية</p>
+        </div>
+      </div>
+      <button id="install-btn" class="install-btn">تثبيت التطبيق</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
+    <button class="tab-btn active" data-target="sec-tracks">دليل المسارات</button>
+    <button class="tab-btn" data-target="sec-quiz">تدريبات التهيئة</button>
+    <button class="tab-btn" data-target="sec-checklist">خطة الجاهزية</button>
+    <button class="tab-btn" data-target="sec-about">عن البرنامج</button>
+  </nav>
+
+  <main class="container">
+    <section id="sec-tracks" class="section active">
+      <div class="card">
+        <h3>مسارات المرحلة الثانوية</h3>
+        <p>تعرف على المسارات المعتمدة في نظام المسارات لمساعدتك في اختيار التخصص الأنسب لميولك وقدراتك المستقبلية.</p>
+      </div>
+      <div id="tracks-container" class="grid-cards"></div>
+    </section>
+
+    <section id="sec-quiz" class="section">
+      <div class="card" style="margin-bottom: 1rem;">
+        <h3>بنك الأسئلة والتدريب التفاعلي</h3>
+        <p>اختبر معلوماتك في نظام المسارات، والقدرات العامة، والاختبار التحصيلي مع عرض التوضيح الفوري لكل إجابة.</p>
+      </div>
+      <div class="quiz-controls">
+        <button class="filter-btn active" data-cat="الكل">الكل</button>
+        <button class="filter-btn" data-cat="نظام المسارات">نظام المسارات</button>
+        <button class="filter-btn" data-cat="القدرات العامة">القدرات العامة</button>
+        <button class="filter-btn" data-cat="التحصيلي">التحصيلي</button>
+      </div>
+      <div id="quiz-container"></div>
+    </section>
+
+    <section id="sec-checklist" class="section">
+      <div class="progress-wrapper">
+        <div class="progress-header">
+          <span>نسبة إنجاز خطة التهيئة</span>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+      <div id="checklist-container"></div>
+    </section>
+
+    <section id="sec-about" class="section">
+      <div class="card">
+        <span class="card-badge">ثانوية أسبطر مسارات</span>
+        <h3>مبادرة تهيئة أسبطر</h3>
+        <p>تطبيق ويب تقدمي (PWA) مصمم لخدمة طلاب وطالبات ثانوية أسبطر، يهدف إلى تيسير الوصول إلى المعلومات الإرشادية حول نظام المسارات، وتوفير تدريبات تفاعلية للتهيئة للاختبارات الوطنية، ويعمل بكفاءة حتى دون اتصال بالإنترنت بعد تثبيته على الجهاز.</p>
+        <ul>
+          <li>متوافق مع الهواتف الذكية والأجهزة اللوحية وأجهزة الحاسب.</li>
+          <li>يدعم التثبيت المباشر على الشاشة الرئيسية (Add to Home Screen).</li>
+          <li>يحفظ تقدم الطالب في خطة الجاهزية تلقائياً على جهازه.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    تهيئة أسبطر — ثانوية أسبطر مسارات &copy; 2026
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
