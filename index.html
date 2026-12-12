@@ -2,94 +2,1869 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تهيئة أسبطر — ثانوية أسبطر مسارات</title>
-  <meta name="theme-color" content="#0f2c59" />
-  <meta name="description" content="تطبيق تهيئة أسبطر لطلاب وطالبات ثانوية أسبطر - نظام المسارات، التدريب على القدرات والتحصيلي، ودليل الجاهزية." />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6b0f1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="تهيئة اسبطر" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>تهيئة اسبطر — ثانوية اسبطر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --maroon: #6b0f1a;
+      --maroon-dark: #4a0810;
+      --gold: #c89d3c;
+      --gold-light: #f7efe0;
+      --bg: #fbf8f3;
+      --card: #ffffff;
+      --text: #221718;
+      --muted: #6b5c5e;
+      --border: #e3d3b4;
+      --done: #1f7a46;
+      --not-done: #9e2323;
+      --font-body: "IBM Plex Sans Arabic", "Tajawal", "Segoe UI", Tahoma, Arial, sans-serif;
+      --font-heading: "Tajawal", "IBM Plex Sans Arabic", sans-serif;
+      --font-editorial: "Amiri", "IBM Plex Sans Arabic", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: var(--font-body);
+    }
+
+    h1, h2, h3, .brand-title, .section-title, .drawer-top-title, .cover-title, .cover-subtitle, .cover-welcome-heading, .welcome-banner-title, .sub-group-title, th {
+      font-family: var(--font-heading);
+    }
+
+    .cover-welcome-text, .welcome-banner-body {
+      font-family: var(--font-editorial);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      background: var(--bg);
+    }
+
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      z-index: 120;
+      background: radial-gradient(circle at top right, #7e1522 0%, #4a0810 65%, #32040a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      border: 2.5px solid var(--gold);
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .cover-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .cover-inner-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      border: 1.5px solid rgba(200, 157, 60, 0.65);
+      border-radius: 14px;
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(0, 0, 0, 0.16) 100%);
+    }
+
+    .cover-top-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(200, 157, 60, 0.16);
+      color: #f9e6b8;
+      font-size: 11px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .cover-emblem-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
+
+    .cover-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      background: #fff;
+    }
+
+    .cover-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.25;
+    }
+
+    .cover-subtitle {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f4d68c;
+      line-height: 1.25;
+    }
+
+    .cover-welcome-card {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(200, 157, 60, 0.55);
+      border-radius: 11px;
+      padding: 9px 13px;
+      text-align: right;
+      flex: 0 1 auto;
+    }
+
+    .cover-welcome-heading {
+      margin: 0 0 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f9e2a4;
+    }
+
+    .cover-welcome-text {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #f7f1e6;
+    }
+
+    .cover-below-welcome {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .cover-icons-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cover-icon-action {
+      background: rgba(0, 0, 0, 0.24);
+      border: 1px solid rgba(200, 157, 60, 0.55);
+      border-radius: 10px;
+      padding: 6px 4px;
+      color: #f9e6b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .cover-icon-action svg {
+      width: 15px;
+      height: 15px;
+      color: #f4d68c;
+      flex: 0 0 auto;
+    }
+
+    .cover-enter-btn {
+      width: 100%;
+      max-width: 310px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1.5px solid #fff3cf;
+      background: linear-gradient(135deg, #d9ae4c, #b68624);
+      color: #2b060a;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cover-credit {
+      font-size: 10px;
+      color: #ebd6a3;
+      line-height: 1.25;
+      flex: 0 0 auto;
+    }
+
+    .top-header {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .header-left-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hamburger-btn {
+      flex: 0 0 auto;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hamburger-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--gold);
+      flex: 0 0 auto;
+    }
+
+    .brand-titles {
+      line-height: 1.15;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      color: #f4dfab;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .cover-reopen-btn {
+      flex: 0 0 auto;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(200, 157, 60, 0.22);
+      color: #f9e6b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      flex: 0 1 130px;
+      min-width: 80px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 4, 7, 0.55);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(275px, 82vw);
+      max-width: 100vw;
+      background: var(--card);
+      border-left: 2px solid var(--gold);
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, var(--maroon-dark), var(--maroon));
+      color: #fff;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    .drawer-top-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .drawer-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--gold);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .drawer-group-label {
+      margin: 4px 2px 2px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .drawer-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      color: var(--maroon-dark);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .drawer-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .drawer-item svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      color: var(--maroon);
+    }
+
+    .drawer-item.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon-dark);
+    }
+
+    .drawer-item.active svg {
+      color: #f9e2a4;
+    }
+
+    .drawer-badge {
+      background: var(--maroon);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 9.5px;
+      flex: 0 0 auto;
+    }
+
+    .drawer-badge.ready {
+      background: var(--done);
+    }
+
+    .content-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .section-card {
+      width: 100%;
+      max-width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .welcome-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #fffdf8, #f7efe0);
+      border: 1px solid var(--gold);
+      border-right: 4px solid var(--maroon);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+
+    .welcome-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .welcome-banner-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--maroon);
+    }
+
+    .welcome-banner-body {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .school-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .field-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--maroon-dark);
+    }
+
+    .field-input {
+      width: 100%;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fcfaf5;
+      color: var(--text);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--gold);
+      background: #fff;
+    }
+
+    .sub-group-title {
+      margin: 7px 0 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--gold-light);
+      border-right: 3px solid var(--maroon);
+      color: var(--maroon-dark);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .req-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 5px;
+    }
+
+    .req-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #efe4cf;
+      border-radius: 8px;
+      background: #fcfaf5;
+    }
+
+    .req-row.is-done {
+      background: #f2fbf5;
+      border-color: #bfe5cd;
+    }
+
+    .req-row.is-not-done {
+      background: #fff5f5;
+      border-color: #f1c4c4;
+    }
+
+    .req-text {
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .circle-actions {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .circle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid #cbb99a;
+      background: #fff;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      transition: all 0.15s ease;
+    }
+
+    .circle-btn.done.active {
+      background: var(--done);
+      border-color: var(--done);
+      color: #fff;
+    }
+
+    .circle-btn.not-done.active {
+      background: var(--not-done);
+      border-color: var(--not-done);
+      color: #fff;
+    }
+
+    .pdf-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border: 1px dashed var(--gold);
+      border-radius: 8px;
+      background: #fdf9f0;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+
+    .pdf-preview-frame {
+      width: 100%;
+      height: 210px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 6px;
+      background: #fff;
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      height: 23px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--gold-light);
+      color: var(--maroon-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mini-btn.primary {
+      background: var(--maroon);
+      border-color: var(--maroon-dark);
+      color: #fff;
+    }
+
+    .mini-btn.danger {
+      background: #fdecec;
+      border-color: #e6b8b8;
+      color: #8f1d1d;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    th {
+      background: var(--maroon);
+      color: #fff;
+      padding: 6px 8px;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 6px 8px;
+      border-top: 1px solid #efe4cf;
+      vertical-align: middle;
+    }
+
+    tr:nth-child(even) td {
+      background: #fcfaf5;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      background: var(--gold-light);
+      color: var(--maroon-dark);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .empty-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 12px 8px;
+    }
+
+    .fixed-footer-note {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      background: var(--gold-light);
+      border-top: 1.5px solid var(--gold);
+      color: var(--maroon-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .fixed-footer-note .note-main {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fixed-footer-note .note-badge {
+      flex: 0 0 auto;
+      background: var(--maroon);
+      color: #fff;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--maroon-dark);
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      z-index: 140;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
+  <div id="coverScreen" class="cover-screen" role="dialog" aria-label="غلاف ملف التهيئة التفاعلي">
+    <div class="cover-inner-frame">
+      <div class="cover-top-badge">التقويم المدرسي الخارجي • ملف التهيئة الرقمي</div>
 
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand">
-        <img src="./icon-192.svg" alt="شعار تهيئة أسبطر" />
-        <div class="brand-text">
-          <h1>تهيئة أسبطر — ثانوية أسبطر مسارات</h1>
-          <p>بوابتك الذكية للتهيئة الأكاديمية، المسارات الثانوية، والاختبارات الوطنية</p>
-        </div>
+      <div class="cover-emblem-wrap">
+        <img class="cover-logo" src="icon-192.png" alt="شعار ثانوية اسبطر" onerror="this.style.display='none'" />
+        <h1 class="cover-title" id="coverSchoolTitle">ثانوية اسبطر</h1>
+        <div class="cover-subtitle">منصة التهيئة والاستعداد للتقويم المدرسي</div>
       </div>
-      <button id="install-btn" class="install-btn">تثبيت التطبيق</button>
+
+      <div class="cover-welcome-card">
+        <h2 class="cover-welcome-heading">مقدمة ترحيبية</h2>
+        <p class="cover-welcome-text">
+          مرحباً بأعضاء فريق التقويم المدرسي الخارجي، ومنسوبي المدرسة، وأولياء الأمور الكرام.
+          يُجسّد هذا الملف التفاعلي تكامل الجهود المدرسية والمجتمعية لتهيئة البيئة التعليمية وتوثيق المتطلبات والوثائق الأساسية بيسرٍ ووضوح، تحقيقاً لمعايير الجودة والتميز المؤسسي في ثانوية ومتوسطة اسبطر.
+        </p>
+      </div>
+
+      <div class="cover-below-welcome">
+        <div class="cover-icons-row" aria-label="أيقونات الوصول السريع في الغلاف">
+          <button type="button" class="cover-icon-action" data-cover-nav="requirements">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>المتطلبات والوثائق</span>
+          </button>
+          <button type="button" class="cover-icon-action" id="coverBtnExcel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+            <span>نموذج الجوالات</span>
+          </button>
+          <button type="button" class="cover-icon-action" id="coverBtnPdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+            <span>الجدول PDF</span>
+          </button>
+          <button type="button" class="cover-icon-action" data-cover-nav="directories">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>قوائم الجوالات</span>
+          </button>
+        </div>
+
+        <button type="button" id="btnEnterApp" class="cover-enter-btn">
+          <span>الدخول إلى ملف التهيئة</span>
+          <span>←</span>
+        </button>
+      </div>
+
+      <div class="cover-credit">إعداد وتصميم ولي الأمر: عياش الأسمر العنزي — الشراكة مع أولياء الأمور والمجتمع</div>
     </div>
-  </header>
+  </div>
 
-  <nav class="nav-tabs" aria-label="الأقسام الرئيسية">
-    <button class="tab-btn active" data-target="sec-tracks">دليل المسارات</button>
-    <button class="tab-btn" data-target="sec-quiz">تدريبات التهيئة</button>
-    <button class="tab-btn" data-target="sec-checklist">خطة الجاهزية</button>
-    <button class="tab-btn" data-target="sec-about">عن البرنامج</button>
-  </nav>
+  <div id="drawerBackdrop" class="drawer-backdrop"></div>
+  <aside id="sideDrawer" class="side-drawer" aria-label="القائمة الجانبية">
+    <div class="drawer-top">
+      <div class="drawer-top-title">قائمة ملف التهيئة</div>
+      <button type="button" id="btnCloseDrawer" class="drawer-close-btn" aria-label="إغلاق القائمة">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-group-label">أقسام التهيئة</div>
 
-  <main class="container">
-    <section id="sec-tracks" class="section active">
-      <div class="card">
-        <h3>مسارات المرحلة الثانوية</h3>
-        <p>تعرف على المسارات المعتمدة في نظام المسارات لمساعدتك في اختيار التخصص الأنسب لميولك وقدراتك المستقبلية.</p>
-      </div>
-      <div id="tracks-container" class="grid-cards"></div>
-    </section>
+      <button type="button" class="drawer-item active" data-view="requirements">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>متطلبات الفريق والوثائق</span>
+        </span>
+      </button>
 
-    <section id="sec-quiz" class="section">
-      <div class="card" style="margin-bottom: 1rem;">
-        <h3>بنك الأسئلة والتدريب التفاعلي</h3>
-        <p>اختبر معلوماتك في نظام المسارات، والقدرات العامة، والاختبار التحصيلي مع عرض التوضيح الفوري لكل إجابة.</p>
-      </div>
-      <div class="quiz-controls">
-        <button class="filter-btn active" data-cat="الكل">الكل</button>
-        <button class="filter-btn" data-cat="نظام المسارات">نظام المسارات</button>
-        <button class="filter-btn" data-cat="القدرات العامة">القدرات العامة</button>
-        <button class="filter-btn" data-cat="التحصيلي">التحصيلي</button>
-      </div>
-      <div id="quiz-container"></div>
-    </section>
+      <button type="button" class="drawer-item" data-view="all">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>عرض الكل</span>
+        </span>
+      </button>
 
-    <section id="sec-checklist" class="section">
-      <div class="progress-wrapper">
-        <div class="progress-header">
-          <span>نسبة إنجاز خطة التهيئة</span>
-          <span id="progress-text">0%</span>
+      <button type="button" class="drawer-item" data-view="welcome">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V21H3v-10.5z"/></svg>
+          <span>١. الترحيب والخطوات</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="records">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3V7z"/></svg>
+          <span>٢. السجلات الأساسية</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="evidence">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>٣. مصفوفة الشواهد</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="interview">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+          <span>٤. مقابلة المدير</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="schedule">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>٥. الجدول الزمني</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="drive">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>٦. هيكلة Drive</span>
+        </span>
+      </button>
+
+      <button type="button" class="drawer-item" data-view="directories">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>٧. قوائم الجوالات</span>
+        </span>
+        <span class="drawer-badge" id="drawerPhoneCount">0</span>
+      </button>
+
+      <div class="drawer-group-label">الملفات والنماذج</div>
+
+      <button type="button" class="drawer-item" id="drawerBtnSurveyExcel">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3-3 3 3"/></svg>
+          <span>نموذج الجوالات (Excel)</span>
+        </span>
+        <span class="drawer-badge" id="drawerExcelCount">0</span>
+      </button>
+
+      <button type="button" class="drawer-item" id="drawerBtnSchedulePdf">
+        <span class="drawer-item-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6"/></svg>
+          <span>الجدول المدرسي PDF</span>
+        </span>
+        <span class="drawer-badge" id="drawerPdfBadge">لا</span>
+      </button>
+    </div>
+  </aside>
+
+  <input type="file" id="fileSurveyExcel" accept=".xlsx,.xls,.csv" hidden />
+  <input type="file" id="fileSchedulePdf" accept="application/pdf,.pdf" hidden />
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-left-group">
+        <button type="button" id="btnOpenDrawer" class="hamburger-btn" aria-label="فتح القائمة الجانبية" title="القائمة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <div class="brand-box">
+          <img class="brand-icon" src="icon-192.png" alt="شعار ثانوية اسبطر" onerror="this.style.display='none'" />
+          <div class="brand-titles">
+            <div class="brand-title" id="headerSchoolName">ثانوية اسبطر</div>
+            <div class="brand-sub">منصة التهيئة التعليمية</div>
+          </div>
         </div>
-        <div class="progress-bar-bg">
-          <div id="progress-fill" class="progress-bar-fill"></div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnOpenCover" class="cover-reopen-btn" title="عرض الغلاف">الغلاف</button>
+        <input id="searchInput" class="search-box" type="search" placeholder="بحث سريع..." />
+      </div>
+    </header>
+
+    <main id="contentViewport" class="content-viewport"></main>
+
+    <footer class="fixed-footer-note" aria-label="إعداد وتصميم ولي الأمر">
+      <div class="note-main">إعداد وتصميم ولي الأمر: عياش الأسمر العنزي — الشراكة مع أولياء الأمور والمجتمع</div>
+      <span class="note-badge">ثانوية اسبطر</span>
+    </footer>
+  </div>
+
+  <div id="statusToast" class="status-toast"></div>
+
+  <script>
+    const STORAGE_KEY = "asbtar_readiness_v3";
+    const PDF_DB_NAME = "asbtar_pdf_db";
+    const PDF_STORE = "schedules";
+
+    const TEAM_REQUIREMENTS = [
+      "إرسال أرقام جولات الطلاب والمعلمين وأولياء أمور الطلاب بعد إضافة مفتاح الدولة ٩٦٦ على رقم الجوال من خلال ملف الإكسل",
+      "إرسال الجدول الدراسي مشتملاً على أسماء المعلمين والحصص والمواد الدراسية",
+      "تحديث بيانات المدرسة في برنامج نور",
+      "إرسال أسماء المعلمين مشتملاً على رقم السجل المدني",
+      "توفير مقر لأعضاء فريق التقويم المدرسي",
+      "وجود عدد ٢ كرسي في آخر الفصول التي سيتم زيارتها",
+      "التأكيد على المعلمين في اصطحاب خطة توزيع المقرر الدراسي مع أهداف المادة لأسبوع الزيارة فقط",
+      "الالتزام بتوجيهات هيئة تقويم التعليم بمنع التصوير"
+    ];
+
+    const REQUIRED_DOCUMENTS = [
+      "خطة المدرسة التشغيلية مع المتابعة",
+      "ملف التطوير المهني لمنسوبي المدرسة",
+      "ملف التوجيه الطلابي والبرامج العلاجية",
+      "ملف البرامج والأنشطة",
+      "ملف الشراكة المجتمعية",
+      "ملف التقويم الذاتي",
+      "ملف الأمن والسلامة",
+      "ملف الصيانة",
+      "ملف العمل التطوعي"
+    ];
+
+    const SECTIONS_DATA = {
+      welcome: {
+        title: "١. الترحيب والخطوات الخمس",
+        rows: [
+          ["١", "تشكيل فرق العمل وتوزيع المهام", "الإدارة المدرسية"],
+          ["٢", "حصر السجلات وتحديث الشواهد", "اللجان المدرسية"],
+          ["٣", "تنظيم مجلدات الأدلة الرقمية", "منسق التوثيق"],
+          ["٤", "مراجعة الجاهزية والخطط التشغيلية", "لجنة التميز"],
+          ["٥", "التدقيق النهائي قبل الزيارة", "مدير المدرسة"]
+        ],
+        headers: ["م", "الخطوة", "المسؤول"]
+      },
+      records: {
+        title: "٢. السجلات الأساسية",
+        rows: [
+          ["١", "الخطة التشغيلية للمدرسة ومؤشرات أدائها", "الإدارة المدرسية"],
+          ["٢", "خطة التحسين المدرسية بناءً على التقويم الذاتي", "لجنة التميز"],
+          ["٣", "سجل متابعة التحصيل الدراسي والاختبارات", "وكيل الشؤون التعليمية"],
+          ["٤", "سجل الأمن والسلامة والخطط الإخلاء", "منسق الأمن والسلامة"]
+        ],
+        headers: ["م", "مسمى السجل", "الجهة المسؤولة"]
+      },
+      evidence: {
+        title: "٣. مصفوفة الشواهد",
+        rows: [
+          ["١", "تقارير الأداء والمبادرات المدرسية", "مكتمل"],
+          ["٢", "محاضر الاجتماعات والتوصيات المعتمدة", "قيد المراجعة"],
+          ["٣", "شواهد الشراكة المجتمعية والتواصل", "مكتمل"]
+        ],
+        headers: ["م", "الشاهد", "الحالة"]
+      },
+      interview: {
+        title: "٤. مقابلة مدير المدرسة",
+        rows: [
+          ["١", "الرؤية التطويرية وأولويات التحسين", "جاهز"],
+          ["٢", "متابعة نواتج التعلم والبرامج العلاجية", "جاهز"]
+        ],
+        headers: ["م", "المحور", "الاستعداد"]
+      },
+      schedule: {
+        title: "٥. الجدول الزمني للزيارة",
+        rows: [
+          ["الفترة ١", "الاستقبال وعرض نبذة المدرسة", "الإدارة"],
+          ["الفترة ٢", "فحص السجلات والشواهد والزيارة الصفية", "الفرق واللجان"]
+        ],
+        headers: ["الفترة", "النشاط", "المنفذ"]
+      },
+      drive: {
+        title: "٦. هيكلة مجلدات Drive",
+        rows: [
+          ["01", "الخطط والتقارير الإدارية", "مجلد رئيسي"],
+          ["02", "الشواهد والأدلة الرقمية", "مجلد رئيسي"],
+          ["03", "البيانات والقوائم المدرسية", "مجلد رئيسي"]
+        ],
+        headers: ["الرمز", "اسم المجلد", "التصنيف"]
+      }
+    };
+
+    const state = {
+      view: "requirements",
+      query: "",
+      checks: {},
+      school: {
+        name: "",
+        ministryId: "",
+        teachersCount: "",
+        studentsCount: ""
+      },
+      lists: {
+        parents: [],
+        teachers: [],
+        students: []
+      },
+      pdfMeta: null,
+      pdfUrl: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function openDrawer() {
+      document.getElementById("sideDrawer").classList.add("open");
+      document.getElementById("drawerBackdrop").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("sideDrawer").classList.remove("open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.checks = parsed.checks && typeof parsed.checks === "object" ? parsed.checks : {};
+          state.school = {
+            name: parsed.school?.name ?? "",
+            ministryId: parsed.school?.ministryId ?? "",
+            teachersCount: parsed.school?.teachersCount ?? "",
+            studentsCount: parsed.school?.studentsCount ?? ""
+          };
+          state.lists.parents = Array.isArray(parsed.lists?.parents) ? parsed.lists.parents : [];
+          state.lists.teachers = Array.isArray(parsed.lists?.teachers) ? parsed.lists.teachers : [];
+          state.lists.students = Array.isArray(parsed.lists?.students) ? parsed.lists.students : [];
+          state.pdfMeta = parsed.pdfMeta || null;
+        }
+      } catch (e) {}
+      syncHeaderTitle();
+      updateCounters();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            checks: state.checks,
+            school: state.school,
+            lists: state.lists,
+            pdfMeta: state.pdfMeta
+          })
+        );
+      } catch (e) {}
+      syncHeaderTitle();
+      updateCounters();
+    }
+
+    function syncHeaderTitle() {
+      const schoolTitle = state.school.name.trim() ? state.school.name.trim() : "ثانوية اسبطر";
+      document.getElementById("headerSchoolName").textContent = schoolTitle;
+      const coverTitle = document.getElementById("coverSchoolTitle");
+      if (coverTitle) coverTitle.textContent = schoolTitle;
+    }
+
+    function updateCounters() {
+      const total =
+        state.lists.parents.length + state.lists.teachers.length + state.lists.students.length;
+      const dPhone = document.getElementById("drawerPhoneCount");
+      const dExcel = document.getElementById("drawerExcelCount");
+      if (dPhone) dPhone.textContent = total;
+      if (dExcel) dExcel.textContent = total;
+
+      const pdfBadge = document.getElementById("drawerPdfBadge");
+      if (pdfBadge) {
+        if (state.pdfMeta) {
+          pdfBadge.textContent = "تم";
+          pdfBadge.classList.add("ready");
+        } else {
+          pdfBadge.textContent = "لا";
+          pdfBadge.classList.remove("ready");
+        }
+      }
+    }
+
+    function openPdfDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(PDF_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(PDF_STORE)) {
+            req.result.createObjectStore(PDF_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function savePdfToDb(file) {
+      const db = await openPdfDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PDF_STORE, "readwrite");
+        tx.objectStore(PDF_STORE).put(file, "schedule_pdf");
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadPdfFromDb() {
+      try {
+        const db = await openPdfDb();
+        const tx = db.transaction(PDF_STORE, "readonly");
+        const req = tx.objectStore(PDF_STORE).get("schedule_pdf");
+        req.onsuccess = () => {
+          if (req.result instanceof Blob) {
+            if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+            state.pdfUrl = URL.createObjectURL(req.result);
+            render();
+          }
+        };
+      } catch (e) {}
+    }
+
+    async function clearPdfFromDb() {
+      try {
+        const db = await openPdfDb();
+        const tx = db.transaction(PDF_STORE, "readwrite");
+        tx.objectStore(PDF_STORE).delete("schedule_pdf");
+      } catch (e) {}
+      if (state.pdfUrl) {
+        URL.revokeObjectURL(state.pdfUrl);
+        state.pdfUrl = null;
+      }
+      state.pdfMeta = null;
+      saveState();
+      render();
+      showToast("تم حذف ملف الجدول المدرسي");
+    }
+
+    async function handlePdfUpload(file) {
+      if (!file) return;
+      await savePdfToDb(file);
+      if (state.pdfUrl) URL.revokeObjectURL(state.pdfUrl);
+      state.pdfUrl = URL.createObjectURL(file);
+      state.pdfMeta = {
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024))
+      };
+      saveState();
+      render();
+      showToast("تم حفظ الجدول المدرسي PDF");
+    }
+
+    function formatPhone966(val) {
+      let s = String(val ?? "").trim();
+      if (!s) return "";
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      s = s.replace(/[٠-٩]/g, (d) => String(arabicDigits.indexOf(d)));
+      let digits = s.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("00966")) digits = digits.slice(2);
+      if (digits.startsWith("966")) return digits;
+      if (digits.startsWith("05") && digits.length === 10) return "966" + digits.slice(1);
+      if (digits.startsWith("5") && digits.length === 9) return "966" + digits;
+      if (digits.startsWith("0")) digits = digits.slice(1);
+      return "966" + digits;
+    }
+
+    function parseSurveyWorkbook(rawRows) {
+      const parents = [];
+      const teachers = [];
+      const students = [];
+
+      let colMap = { parents: 0, teachers: 1, students: 2 };
+      let dataStartRow = 4;
+
+      for (let r = 0; r < Math.min(rawRows.length, 8); r++) {
+        const row = rawRows[r] || [];
+        const joined = row.map((c) => String(c ?? "").trim());
+        const pIdx = joined.findIndex((c) => /أولياء الأمور|ولي الأمر/i.test(c));
+        const tIdx = joined.findIndex((c) => /المعلمين|معلم/i.test(c));
+        const sIdx = joined.findIndex((c) => /الطلاب|طالب/i.test(c));
+        if (pIdx !== -1 || tIdx !== -1 || sIdx !== -1) {
+          if (pIdx !== -1) colMap.parents = pIdx;
+          if (tIdx !== -1) colMap.teachers = tIdx;
+          if (sIdx !== -1) colMap.students = sIdx;
+          dataStartRow = r + 1;
+          break;
+        }
+      }
+
+      for (let r = dataStartRow; r < rawRows.length; r++) {
+        const row = rawRows[r] || [];
+        const pPhone = formatPhone966(row[colMap.parents]);
+        const tPhone = formatPhone966(row[colMap.teachers]);
+        const sPhone = formatPhone966(row[colMap.students]);
+
+        if (pPhone) parents.push({ "رقم الجوال": pPhone });
+        if (tPhone) teachers.push({ "رقم الجوال": tPhone });
+        if (sPhone) students.push({ "رقم الجوال": sPhone });
+      }
+
+      return { parents, teachers, students };
+    }
+
+    function handleSurveyExcel(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+
+          const parsed = parseSurveyWorkbook(rawRows);
+          const totalAdded =
+            parsed.parents.length + parsed.teachers.length + parsed.students.length;
+
+          if (totalAdded === 0) {
+            showToast("لم يتم العثور على أرقام في ملف الإكسل");
+            return;
+          }
+
+          state.lists.parents = parsed.parents;
+          state.lists.teachers = parsed.teachers;
+          state.lists.students = parsed.students;
+
+          saveState();
+          state.view = "directories";
+          syncActiveDrawerItem();
+          render();
+          showToast(
+            `تم استيراد ${totalAdded} رقم (أولياء: ${parsed.parents.length}، معلمون: ${parsed.teachers.length}، طلاب: ${parsed.students.length})`
+          );
+        } catch (err) {
+          showToast("تعذر قراءة ملف الإكسل");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearSchoolInfo() {
+      state.school = {
+        name: "",
+        ministryId: "",
+        teachersCount: "",
+        studentsCount: ""
+      };
+      saveState();
+      render();
+      showToast("تم تفريغ معلومات المدرسة");
+    }
+
+    function buildShareSummaryText() {
+      const lines = [
+        "بيانات المدرسة — منصة التهيئة التعليمية",
+        `اسم المدرسة: ${state.school.name || "غير محدد"}`,
+        `الرقم الوزاري: ${state.school.ministryId || "غير محدد"}`,
+        `عدد المعلمين: ${state.school.teachersCount || "غير محدد"}`,
+        `عدد الطلاب: ${state.school.studentsCount || "غير محدد"}`,
+        `أرقام الجوالات المستوردة: أولياء الأمور (${state.lists.parents.length}) | المعلمون (${state.lists.teachers.length}) | الطلاب (${state.lists.students.length})`
+      ];
+      return lines.join("\n");
+    }
+
+    async function shareSchoolInfo() {
+      const text = buildShareSummaryText();
+      try {
+        if (navigator.share) {
+          await navigator.share({
+            title: state.school.name || "بيانات المدرسة",
+            text
+          });
+          showToast("تمت المشاركة");
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast("تم نسخ ملخص بيانات المدرسة للمشاركة");
+          return;
+        }
+      } catch (e) {}
+
+      showToast("تعذر فتح المشاركة تلقائياً");
+    }
+
+    function exportListToCSV(type, label) {
+      const rows = state.lists[type] || [];
+      if (rows.length === 0) {
+        showToast("لا توجد بيانات للتصدير");
+        return;
+      }
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${label}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير القائمة");
+    }
+
+    function clearList(type) {
+      state.lists[type] = [];
+      saveState();
+      render();
+      showToast("تم مسح القائمة");
+    }
+
+    function matchesQuery(text) {
+      const q = state.query.trim().toLowerCase();
+      if (!q) return true;
+      return String(text || "").toLowerCase().includes(q);
+    }
+
+    function setCheckStatus(id, status) {
+      if (state.checks[id] === status) {
+        delete state.checks[id];
+      } else {
+        state.checks[id] = status;
+      }
+      saveState();
+      render();
+    }
+
+    function escapeAttr(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function buildWelcomeBannerCard() {
+      const card = document.createElement("section");
+      card.className = "welcome-banner";
+      card.innerHTML = `
+        <div class="welcome-banner-head">
+          <h2 class="welcome-banner-title">مرحباً بكم في منصة التهيئة التعليمية</h2>
+          <button type="button" class="mini-btn" id="btnCardShowCover">عرض الغلاف</button>
         </div>
-      </div>
-      <div id="checklist-container"></div>
-    </section>
+        <p class="welcome-banner-body">
+          نرحب بفريق التقويم المدرسي الخارجي ومنسوبي المدرسة وأولياء الأمور؛ يجمع هذا الملف بيانات المدرسة، ومتطلبات الفريق، والوثائق الأساسية، ونموذج أرقام الجوالات والجدول المدرسي في واجهة واحدة منظمة وسريعة الوصول.
+        </p>
+      `;
+      card.querySelector("#btnCardShowCover").addEventListener("click", () => {
+        document.getElementById("coverScreen").classList.remove("hidden");
+      });
+      return card;
+    }
 
-    <section id="sec-about" class="section">
-      <div class="card">
-        <span class="card-badge">ثانوية أسبطر مسارات</span>
-        <h3>مبادرة تهيئة أسبطر</h3>
-        <p>تطبيق ويب تقدمي (PWA) مصمم لخدمة طلاب وطالبات ثانوية أسبطر، يهدف إلى تيسير الوصول إلى المعلومات الإرشادية حول نظام المسارات، وتوفير تدريبات تفاعلية للتهيئة للاختبارات الوطنية، ويعمل بكفاءة حتى دون اتصال بالإنترنت بعد تثبيته على الجهاز.</p>
-        <ul>
-          <li>متوافق مع الهواتف الذكية والأجهزة اللوحية وأجهزة الحاسب.</li>
-          <li>يدعم التثبيت المباشر على الشاشة الرئيسية (Add to Home Screen).</li>
-          <li>يحفظ تقدم الطالب في خطة الجاهزية تلقائياً على جهازه.</li>
-        </ul>
-      </div>
-    </section>
-  </main>
+    function buildSchoolInfoCard() {
+      const card = document.createElement("section");
+      card.className = "section-card";
 
-  <footer>
-    تهيئة أسبطر — ثانوية أسبطر مسارات &copy; 2026
-  </footer>
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">بيانات المدرسة (تعديل / حفظ / تفريغ / مشاركة)</h2>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn primary" id="btnSaveSchool">حفظ</button>
+            <button type="button" class="mini-btn" id="btnShareSchool">مشاركة</button>
+            <button type="button" class="mini-btn danger" id="btnClearSchool">تفريغ</button>
+          </div>
+        </div>
+        <div class="school-form-grid">
+          <div class="field-box">
+            <label class="field-label" for="inpSchoolName">اسم المدرسة</label>
+            <input id="inpSchoolName" class="field-input" type="text" placeholder="أدخل اسم المدرسة" value="${escapeAttr(state.school.name)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpMinistryId">الرقم الوزاري</label>
+            <input id="inpMinistryId" class="field-input" type="text" inputmode="numeric" placeholder="أدخل الرقم الوزاري" value="${escapeAttr(state.school.ministryId)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpTeachersCount">عدد المعلمين</label>
+            <input id="inpTeachersCount" class="field-input" type="number" min="0" placeholder="0" value="${escapeAttr(state.school.teachersCount)}" />
+          </div>
+          <div class="field-box">
+            <label class="field-label" for="inpStudentsCount">عدد الطلاب</label>
+            <input id="inpStudentsCount" class="field-input" type="number" min="0" placeholder="0" value="${escapeAttr(state.school.studentsCount)}" />
+          </div>
+        </div>
+      `;
 
-  <script src="./app.js"></script>
+      const readInputs = () => {
+        state.school = {
+          name: card.querySelector("#inpSchoolName").value.trim(),
+          ministryId: card.querySelector("#inpMinistryId").value.trim(),
+          teachersCount: card.querySelector("#inpTeachersCount").value.trim(),
+          studentsCount: card.querySelector("#inpStudentsCount").value.trim()
+        };
+      };
+
+      card.querySelector("#btnSaveSchool").addEventListener("click", () => {
+        readInputs();
+        saveState();
+        showToast("تم حفظ معلومات المدرسة");
+      });
+
+      card.querySelector("#btnClearSchool").addEventListener("click", () => {
+        clearSchoolInfo();
+      });
+
+      card.querySelector("#btnShareSchool").addEventListener("click", () => {
+        readInputs();
+        saveState();
+        shareSchoolInfo();
+      });
+
+      return card;
+    }
+
+    function buildRequirementsScreen() {
+      const wrap = document.createElement("section");
+      wrap.className = "section-card";
+
+      const allItems = [
+        ...TEAM_REQUIREMENTS.map((text, idx) => ({ id: `req_${idx}`, text, group: "team" })),
+        ...REQUIRED_DOCUMENTS.map((text, idx) => ({ id: `doc_${idx}`, text, group: "docs" }))
+      ];
+
+      const doneCount = allItems.filter((item) => state.checks[item.id] === "done").length;
+
+      const filteredTeam = TEAM_REQUIREMENTS
+        .map((text, idx) => ({ id: `req_${idx}`, text }))
+        .filter((it) => matchesQuery(it.text));
+
+      const filteredDocs = REQUIRED_DOCUMENTS
+        .map((text, idx) => ({ id: `doc_${idx}`, text }))
+        .filter((it) => matchesQuery(it.text));
+
+      const renderRowsHtml = (list) =>
+        list.length
+          ? list
+              .map((item) => {
+                const st = state.checks[item.id] || "";
+                const rowClass = st === "done" ? "is-done" : st === "not-done" ? "is-not-done" : "";
+                return `
+                  <div class="req-row ${rowClass}">
+                    <div class="req-text">${item.text}</div>
+                    <div class="circle-actions">
+                      <button type="button" class="circle-btn done ${st === "done" ? "active" : ""}" data-check-id="${item.id}" data-val="done" title="تم">تم</button>
+                      <button type="button" class="circle-btn not-done ${st === "not-done" ? "active" : ""}" data-check-id="${item.id}" data-val="not-done" title="لم يتم">لم يتم</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="empty-note">لا توجد بنود مطابقة للبحث</div>`;
+
+      wrap.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">متطلبات الفريق وأهم الوثائق المطلوبة</h2>
+          <span class="tag">تم: ${doneCount} / ${allItems.length}</span>
+        </div>
+
+        <div class="pdf-box">
+          <div>
+            <strong>الجدول المدرسي (PDF):</strong>
+            ${
+              state.pdfMeta
+                ? `<span>${state.pdfMeta.name} (${state.pdfMeta.sizeKb} KB)</span>`
+                : `<span>لم يُرفع ملف PDF بعد</span>`
+            }
+          </div>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" id="inlinePdfUpload">اختيار PDF</button>
+            ${
+              state.pdfUrl
+                ? `<a class="mini-btn" href="${state.pdfUrl}" target="_blank" rel="noopener">فتح</a>
+                   <button type="button" class="mini-btn danger" id="inlinePdfClear">حذف</button>`
+                : ""
+            }
+          </div>
+        </div>
+
+        ${
+          state.pdfUrl
+            ? `<iframe class="pdf-preview-frame" src="${state.pdfUrl}" title="معاينة الجدول المدرسي PDF"></iframe>`
+            : ""
+        }
+
+        <div class="sub-group-title">متطلبات الفريق (${filteredTeam.length})</div>
+        <div class="req-grid">${renderRowsHtml(filteredTeam)}</div>
+
+        <div class="sub-group-title">أهم الوثائق المطلوبة (${filteredDocs.length})</div>
+        <div class="req-grid">${renderRowsHtml(filteredDocs)}</div>
+      `;
+
+      wrap.querySelectorAll("[data-check-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setCheckStatus(btn.dataset.checkId, btn.dataset.val);
+        });
+      });
+
+      const upBtn = wrap.querySelector("#inlinePdfUpload");
+      if (upBtn) {
+        upBtn.addEventListener("click", () => document.getElementById("fileSchedulePdf").click());
+      }
+
+      const clrBtn = wrap.querySelector("#inlinePdfClear");
+      if (clrBtn) {
+        clrBtn.addEventListener("click", () => clearPdfFromDb());
+      }
+
+      return wrap;
+    }
+
+    function buildSectionCard(key, sec) {
+      const filteredRows = sec.rows.filter((r) => matchesQuery(r.join(" ")));
+      const card = document.createElement("section");
+      card.className = "section-card";
+
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">${sec.title}</h2>
+          <span class="tag">${filteredRows.length}</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>${sec.headers.map((h) => `<th>${h}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${
+                filteredRows.length
+                  ? filteredRows
+                      .map(
+                        (r) =>
+                          `<tr>${r
+                            .map((cell, cIdx) =>
+                              cIdx === r.length - 1 && key === "records"
+                                ? `<td><span class="tag">${cell}</span></td>`
+                                : `<td>${cell}</td>`
+                            )
+                            .join("")}</tr>`
+                      )
+                      .join("")
+                  : `<tr><td colspan="${sec.headers.length}" class="empty-note">لا توجد نتائج مطابقة</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+      return card;
+    }
+
+    function buildDirectoryCard(type, title, fileName) {
+      const allItems = state.lists[type] || [];
+      const filtered = allItems.filter((item) =>
+        matchesQuery(Object.values(item).join(" "))
+      );
+
+      const card = document.createElement("section");
+      card.className = "section-card";
+
+      const cols = filtered.length
+        ? Object.keys(filtered[0])
+        : allItems.length
+        ? Object.keys(allItems[0])
+        : ["رقم الجوال"];
+
+      card.innerHTML = `
+        <div class="section-head">
+          <h2 class="section-title">${title} (${filtered.length}/${allItems.length})</h2>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" data-export="${type}" data-file="${fileName}">تصدير CSV</button>
+            <button type="button" class="mini-btn danger" data-clear="${type}">مسح</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>م</th>
+                ${cols.map((c) => `<th>${c}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                filtered.length
+                  ? filtered
+                      .map(
+                        (row, i) => `
+                        <tr>
+                          <td>${i + 1}</td>
+                          ${cols.map((c) => `<td>${row[c] ?? ""}</td>`).join("")}
+                        </tr>
+                      `
+                      )
+                      .join("")
+                  : `<tr><td colspan="${cols.length + 1}" class="empty-note">لا توجد أرقام مسجلة أو لا توجد نتائج مطابقة</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      card.querySelectorAll("[data-export]").forEach((btn) => {
+        btn.addEventListener("click", () => exportListToCSV(btn.dataset.export, btn.dataset.file));
+      });
+      card.querySelectorAll("[data-clear]").forEach((btn) => {
+        btn.addEventListener("click", () => clearList(btn.dataset.clear));
+      });
+
+      return card;
+    }
+
+    function render() {
+      const viewport = document.getElementById("contentViewport");
+      viewport.innerHTML = "";
+
+      if (state.view === "requirements") {
+        viewport.appendChild(buildWelcomeBannerCard());
+        viewport.appendChild(buildSchoolInfoCard());
+        viewport.appendChild(buildRequirementsScreen());
+      } else if (state.view === "all") {
+        viewport.appendChild(buildWelcomeBannerCard());
+        viewport.appendChild(buildSchoolInfoCard());
+        viewport.appendChild(buildRequirementsScreen());
+        Object.entries(SECTIONS_DATA).forEach(([k, sec]) => {
+          viewport.appendChild(buildSectionCard(k, sec));
+        });
+        viewport.appendChild(buildDirectoryCard("parents", "أرقام أولياء الأمور (966)", "اولياء_امور_966"));
+        viewport.appendChild(buildDirectoryCard("teachers", "أرقام المعلمين (966)", "معلمون_966"));
+        viewport.appendChild(buildDirectoryCard("students", "أرقام الطلاب (966)", "طلاب_966"));
+      } else if (state.view === "directories") {
+        viewport.appendChild(buildSchoolInfoCard());
+        viewport.appendChild(buildDirectoryCard("parents", "أرقام أولياء الأمور (966)", "اولياء_امور_966"));
+        viewport.appendChild(buildDirectoryCard("teachers", "أرقام المعلمين (966)", "معلمون_966"));
+        viewport.appendChild(buildDirectoryCard("students", "أرقام الطلاب (966)", "طلاب_966"));
+      } else if (SECTIONS_DATA[state.view]) {
+        viewport.appendChild(buildSectionCard(state.view, SECTIONS_DATA[state.view]));
+      }
+    }
+
+    function syncActiveDrawerItem() {
+      document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.view === state.view);
+      });
+    }
+
+    function selectView(viewName) {
+      state.view = viewName;
+      syncActiveDrawerItem();
+      render();
+      document.getElementById("contentViewport").scrollTop = 0;
+      closeDrawer();
+    }
+
+    document.getElementById("btnOpenDrawer").addEventListener("click", openDrawer);
+    document.getElementById("btnCloseDrawer").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    document.getElementById("btnEnterApp").addEventListener("click", () => {
+      document.getElementById("coverScreen").classList.add("hidden");
+    });
+
+    document.getElementById("btnOpenCover").addEventListener("click", () => {
+      closeDrawer();
+      document.getElementById("coverScreen").classList.remove("hidden");
+    });
+
+    document.querySelectorAll("[data-cover-nav]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("coverScreen").classList.add("hidden");
+        selectView(btn.dataset.coverNav);
+      });
+    });
+
+    document.querySelectorAll(".drawer-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => selectView(btn.dataset.view));
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.query = e.target.value;
+      render();
+    });
+
+    const surveyInput = document.getElementById("fileSurveyExcel");
+    document.getElementById("drawerBtnSurveyExcel").addEventListener("click", () => {
+      closeDrawer();
+      surveyInput.click();
+    });
+    document.getElementById("coverBtnExcel").addEventListener("click", () => {
+      document.getElementById("coverScreen").classList.add("hidden");
+      surveyInput.click();
+    });
+    surveyInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleSurveyExcel(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    const pdfInput = document.getElementById("fileSchedulePdf");
+    document.getElementById("drawerBtnSchedulePdf").addEventListener("click", () => {
+      closeDrawer();
+      pdfInput.click();
+    });
+    document.getElementById("coverBtnPdf").addEventListener("click", () => {
+      document.getElementById("coverScreen").classList.add("hidden");
+      pdfInput.click();
+    });
+    pdfInput.addEventListener("change", async (e) => {
+      if (e.target.files && e.target.files[0]) {
+        await handlePdfUpload(e.target.files[0]);
+        e.target.value = "";
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      });
+    }
+
+    loadSavedState();
+    render();
+    if (state.pdfMeta) {
+      loadPdfFromDb();
+    }
+  </script>
 </body>
 </html>
