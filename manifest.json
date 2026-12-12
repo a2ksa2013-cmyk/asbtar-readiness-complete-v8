@@ -1,0 +1,11 @@
+{
+  "name": "ثانوية أسبطر — منصة التهيئة التعليمية",
+  "short_name": "تهيئة أسبطر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbf9f5",
+  "theme_color": "#6e0f1d",
+  "icons": []
+}
